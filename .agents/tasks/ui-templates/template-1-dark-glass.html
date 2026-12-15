@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BLACK AI — Africa's AI Assistant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <style>
+    /* ─────────────────────────────────────────────
+       RESET & BASE
+    ───────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:          #0a0a0f;
+      --bg2:         #0f0f1a;
+      --surface:     rgba(255,255,255,0.04);
+      --surface-h:   rgba(255,255,255,0.08);
+      --border:      rgba(255,255,255,0.08);
+      --border-p:    rgba(124,58,237,0.45);
+      --accent:      #7c3aed;
+      --accent2:     #9d5ff5;
+      --accent-g:    linear-gradient(135deg,#7c3aed 0%,#a855f7 100%);
+      --text:        #f0f0ff;
+      --text-muted:  #8888aa;
+      --text-dim:    #555577;
+      --sidebar-w:   280px;
+      --radius:      16px;
+      --radius-sm:   10px;
+      --radius-msg:  18px;
+      --shadow:      0 8px 32px rgba(0,0,0,0.6);
+      --glow:        0 0 20px rgba(124,58,237,0.35);
+    }
+
+    html, body {
+      height: 100%;
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow: hidden;
+    }
+
+    /* ─────────────────────────────────────────────
+       BACKGROUND ORBS
+    ───────────────────────────────────────────── */
+    .bg-orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(80px);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .bg-orb-1 {
+      width: 500px; height: 500px;
+      background: radial-gradient(circle, rgba(124,58,237,0.18) 0%, transparent 70%);
+      top: -100px; left: -100px;
+    }
+    .bg-orb-2 {
+      width: 400px; height: 400px;
+      background: radial-gradient(circle, rgba(168,85,247,0.12) 0%, transparent 70%);
+      bottom: -80px; right: -80px;
+    }
+    .bg-orb-3 {
+      width: 300px; height: 300px;
+      background: radial-gradient(circle, rgba(79,70,229,0.1) 0%, transparent 70%);
+      top: 50%; right: 30%;
+    }
+
+    /* ─────────────────────────────────────────────
+       LAYOUT
+    ───────────────────────────────────────────── */
+    .app {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+    }
+
+    /* ─────────────────────────────────────────────
+       SIDEBAR
+    ───────────────────────────────────────────── */
+    .sidebar {
+      width: var(--sidebar-w);
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      background: rgba(10,10,20,0.75);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-right: 1px solid var(--border);
+      padding: 20px 14px;
+      gap: 6px;
+      transition: transform 0.3s cubic-bezier(0.4,0,0.2,1);
+      z-index: 100;
+    }
+
+    /* Logo */
+    .logo-area {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 8px 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 8px;
+    }
+    .logo-badge {
+      width: 36px; height: 36px;
+      border-radius: 10px;
+      background: var(--accent-g);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 13px; letter-spacing: 0.5px;
+      box-shadow: var(--glow);
+      flex-shrink: 0;
+    }
+    .logo-text { font-size: 17px; font-weight: 700; letter-spacing: 0.3px; }
+    .logo-sub  { font-size: 10px; color: var(--text-muted); letter-spacing: 1px; text-transform: uppercase; margin-top: 1px; }
+
+    /* New chat */
+    .new-chat-btn {
+      display: flex; align-items: center; gap: 10px;
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--accent-g);
+      border: none; color: #fff;
+      font-family: 'Inter', sans-serif;
+      font-size: 14px; font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.15s, box-shadow 0.2s;
+      box-shadow: 0 4px 16px rgba(124,58,237,0.4);
+      margin-bottom: 10px;
+    }
+    .new-chat-btn:hover { opacity: 0.9; transform: translateY(-1px); box-shadow: 0 6px 24px rgba(124,58,237,0.5); }
+    .new-chat-btn:active { transform: translateY(0); }
+
+    /* History label */
+    .section-label {
+      font-size: 10px; font-weight: 600;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      padding: 6px 8px 4px;
+    }
+
+    /* History items */
+    .history-list { display: flex; flex-direction: column; gap: 2px; flex: 1; overflow-y: auto; }
+    .history-list::-webkit-scrollbar { width: 0; }
+
+    .history-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: background 0.15s;
+      position: relative;
+      overflow: hidden;
+    }
+    .history-item:hover { background: var(--surface-h); }
+    .history-item.active { background: rgba(124,58,237,0.15); }
+    .history-item.active::before {
+      content: '';
+      position: absolute; left: 0; top: 20%; height: 60%;
+      width: 3px; border-radius: 0 2px 2px 0;
+      background: var(--accent);
+    }
+    .history-item i { color: var(--text-muted); font-size: 13px; flex-shrink: 0; }
+    .history-item.active i { color: var(--accent2); }
+    .history-text { font-size: 13px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .history-item.active .history-text { color: var(--text); }
+
+    /* Sidebar footer */
+    .sidebar-footer {
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+      display: flex; flex-direction: column; gap: 4px;
+    }
+    .footer-btn {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: background 0.15s;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+    .footer-btn:hover { background: var(--surface-h); color: var(--text); }
+    .footer-btn i { font-size: 14px; width: 16px; text-align: center; }
+
+    .user-profile {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: background 0.15s;
+      margin-top: 2px;
+    }
+    .user-profile:hover { background: var(--surface-h); }
+    .user-avatar-sm {
+      width: 32px; height: 32px; border-radius: 50%;
+      background: var(--accent-g);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 700; flex-shrink: 0;
+      box-shadow: 0 0 10px rgba(124,58,237,0.4);
+    }
+    .user-info { flex: 1; overflow: hidden; }
+    .user-name  { font-size: 13px; font-weight: 600; color: var(--text); }
+    .user-plan  { font-size: 11px; color: var(--accent2); }
+    .user-profile i { color: var(--text-dim); font-size: 13px; }
+
+    /* ─────────────────────────────────────────────
+       MAIN
+    ───────────────────────────────────────────── */
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      position: relative;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex; align-items: center; gap: 12px;
+      padding: 16px 24px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(10,10,20,0.6);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      flex-shrink: 0;
+    }
+    .hamburger {
+      display: none;
+      background: none; border: none; color: var(--text);
+      font-size: 18px; cursor: pointer;
+      padding: 6px; border-radius: 8px;
+      transition: background 0.15s;
+    }
+    .hamburger:hover { background: var(--surface-h); }
+
+    .topbar-title { font-size: 15px; font-weight: 600; flex: 1; }
+    .topbar-sub   { font-size: 12px; color: var(--text-muted); }
+
+    .status-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 8px rgba(34,197,94,0.6);
+      animation: pulse-green 2s infinite;
+    }
+    @keyframes pulse-green {
+      0%,100% { box-shadow: 0 0 8px rgba(34,197,94,0.6); }
+      50%      { box-shadow: 0 0 16px rgba(34,197,94,0.9); }
+    }
+
+    .topbar-actions { display: flex; gap: 6px; }
+    .topbar-btn {
+      background: var(--surface); border: 1px solid var(--border);
+      color: var(--text-muted); border-radius: 8px;
+      width: 34px; height: 34px;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; font-size: 13px;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+    .topbar-btn:hover { background: var(--surface-h); color: var(--text); border-color: var(--border-p); }
+
+    /* ─────────────────────────────────────────────
+       CHAT AREA
+    ───────────────────────────────────────────── */
+    .chat-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 28px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      scroll-behavior: smooth;
+    }
+    .chat-area::-webkit-scrollbar { width: 4px; }
+    .chat-area::-webkit-scrollbar-track { background: transparent; }
+    .chat-area::-webkit-scrollbar-thumb { background: rgba(124,58,237,0.3); border-radius: 4px; }
+
+    /* Message row */
+    .msg-row {
+      display: flex;
+      gap: 12px;
+      max-width: 820px;
+      width: 100%;
+      animation: msg-in 0.35s cubic-bezier(0.34,1.4,0.64,1) both;
+    }
+    @keyframes msg-in {
+      from { opacity: 0; transform: translateY(16px) scale(0.97); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .msg-row.user { margin-left: auto; flex-direction: row-reverse; }
+
+    /* Avatars */
+    .avatar {
+      width: 36px; height: 36px; border-radius: 50%;
+      flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 700;
+      align-self: flex-end;
+    }
+    .avatar-ai {
+      background: rgba(124,58,237,0.2);
+      border: 1.5px solid var(--border-p);
+      color: var(--accent2);
+      box-shadow: 0 0 12px rgba(124,58,237,0.3);
+      font-size: 10px;
+      letter-spacing: 0.3px;
+    }
+    .avatar-user {
+      background: var(--accent-g);
+      color: #fff;
+      box-shadow: 0 0 12px rgba(124,58,237,0.5);
+    }
+
+    /* Bubble */
+    .bubble {
+      border-radius: var(--radius-msg);
+      padding: 14px 18px;
+      font-size: 14px;
+      line-height: 1.65;
+      max-width: calc(100% - 48px);
+      position: relative;
+    }
+    .bubble-ai {
+      background: rgba(255,255,255,0.05);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border-p);
+      box-shadow: 0 4px 24px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.06);
+      border-bottom-left-radius: 4px;
+    }
+    .bubble-user {
+      background: var(--accent-g);
+      color: #fff;
+      box-shadow: 0 4px 20px rgba(124,58,237,0.4);
+      border-bottom-right-radius: 4px;
+    }
+
+    /* Markdown-lite inside AI bubble */
+    .bubble-ai strong { color: var(--accent2); font-weight: 600; }
+    .bubble-ai ul, .bubble-ai ol { padding-left: 18px; margin: 6px 0; }
+    .bubble-ai li { margin: 3px 0; }
+    .bubble-ai .section-title {
+      font-size: 13px; font-weight: 700;
+      color: var(--accent2);
+      text-transform: uppercase; letter-spacing: 0.5px;
+      margin: 10px 0 4px;
+      display: block;
+    }
+
+    .bubble-time {
+      font-size: 10px; color: rgba(255,255,255,0.3);
+      margin-top: 6px; display: block; text-align: right;
+    }
+    .bubble-user .bubble-time { color: rgba(255,255,255,0.5); }
+
+    /* Typing indicator */
+    .typing-indicator {
+      display: flex; align-items: center; gap: 10px;
+      animation: msg-in 0.3s ease both;
+    }
+    .typing-dots {
+      display: flex; gap: 5px; align-items: center;
+      background: rgba(255,255,255,0.05);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--border-p);
+      padding: 14px 18px;
+      border-radius: var(--radius-msg);
+      border-bottom-left-radius: 4px;
+    }
+    .typing-dots span {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--accent2);
+      animation: bounce 1.2s infinite ease-in-out;
+    }
+    .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+    .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes bounce {
+      0%,80%,100% { transform: scale(0.6); opacity: 0.4; }
+      40%          { transform: scale(1.1); opacity: 1; }
+    }
+
+    /* ─────────────────────────────────────────────
+       INPUT BAR
+    ───────────────────────────────────────────── */
+    .input-bar-wrap {
+      padding: 16px 24px 20px;
+      flex-shrink: 0;
+      background: rgba(10,10,20,0.6);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid var(--border);
+    }
+    .input-bar {
+      display: flex; align-items: center; gap: 10px;
+      background: rgba(255,255,255,0.05);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 14px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .input-bar:focus-within {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(124,58,237,0.2), var(--glow);
+    }
+
+    .input-action-btn {
+      background: none; border: none;
+      color: var(--text-muted); font-size: 15px;
+      cursor: pointer; padding: 6px;
+      border-radius: 8px; flex-shrink: 0;
+      transition: color 0.15s, background 0.15s;
+    }
+    .input-action-btn:hover { color: var(--accent2); background: rgba(124,58,237,0.12); }
+
+    .chat-input {
+      flex: 1;
+      background: none; border: none; outline: none;
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      resize: none;
+      min-height: 24px;
+      max-height: 160px;
+      line-height: 1.5;
+    }
+    .chat-input::placeholder { color: var(--text-dim); }
+
+    .send-btn {
+      width: 38px; height: 38px; flex-shrink: 0;
+      border-radius: 10px;
+      background: var(--accent-g);
+      border: none; color: #fff;
+      cursor: pointer; font-size: 14px;
+      display: flex; align-items: center; justify-content: center;
+      transition: opacity 0.2s, transform 0.15s, box-shadow 0.2s;
+      box-shadow: 0 4px 14px rgba(124,58,237,0.4);
+    }
+    .send-btn:hover  { opacity: 0.9; transform: scale(1.06); box-shadow: 0 6px 20px rgba(124,58,237,0.6); }
+    .send-btn:active { transform: scale(0.95); }
+    .send-btn.pulse  { animation: send-pulse 0.4s ease; }
+    @keyframes send-pulse {
+      0%   { box-shadow: 0 4px 14px rgba(124,58,237,0.4); }
+      50%  { box-shadow: 0 0 32px rgba(124,58,237,0.9); }
+      100% { box-shadow: 0 4px 14px rgba(124,58,237,0.4); }
+    }
+
+    .input-hint {
+      text-align: center;
+      font-size: 11px; color: var(--text-dim);
+      margin-top: 10px;
+    }
+
+    /* ─────────────────────────────────────────────
+       TYPEWRITER
+    ───────────────────────────────────────────── */
+    .typewriter-cursor {
+      display: inline-block;
+      width: 2px; height: 1em;
+      background: var(--accent2);
+      vertical-align: text-bottom;
+      margin-left: 2px;
+      animation: blink 0.8s infinite;
+    }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+    /* ─────────────────────────────────────────────
+       OVERLAY (mobile sidebar)
+    ───────────────────────────────────────────── */
+    .overlay {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.6);
+      z-index: 90;
+      backdrop-filter: blur(2px);
+    }
+
+    /* ─────────────────────────────────────────────
+       RESPONSIVE
+    ───────────────────────────────────────────── */
+    @media (max-width: 768px) {
+      .sidebar {
+        position: fixed;
+        top: 0; left: 0; bottom: 0;
+        transform: translateX(-100%);
+      }
+      .sidebar.open { transform: translateX(0); }
+      .overlay.open { display: block; }
+      .hamburger { display: flex; }
+      .topbar { padding: 14px 16px; }
+      .chat-area { padding: 20px 14px; gap: 16px; }
+      .input-bar-wrap { padding: 12px 14px 16px; }
+      .msg-row { max-width: 100%; }
+    }
+
+    @media (max-width: 480px) {
+      .bubble { font-size: 13px; padding: 12px 14px; }
+      .topbar-actions { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Background orbs -->
+<div class="bg-orb bg-orb-1"></div>
+<div class="bg-orb bg-orb-2"></div>
+<div class="bg-orb bg-orb-3"></div>
+
+<!-- Mobile overlay -->
+<div class="overlay" id="overlay" onclick="closeSidebar()"></div>
+
+<div class="app">
+
+  <!-- ══════════════════════════════════════════
+       SIDEBAR
+  ══════════════════════════════════════════ -->
+  <aside class="sidebar" id="sidebar">
+
+    <!-- Logo -->
+    <div class="logo-area">
+      <div class="logo-badge">B·AI</div>
+      <div>
+        <div class="logo-text">BLACK AI</div>
+        <div class="logo-sub">Africa's AI Assistant</div>
+      </div>
+    </div>
+
+    <!-- New Chat -->
+    <button class="new-chat-btn" onclick="startNewChat()">
+      <i class="fa-solid fa-plus"></i> New Chat
+    </button>
+
+    <!-- History -->
+    <div class="section-label">Recent Chats</div>
+    <div class="history-list">
+      <div class="history-item active">
+        <i class="fa-regular fa-message"></i>
+        <span class="history-text">Food delivery app Lagos</span>
+      </div>
+      <div class="history-item" onclick="this.classList.toggle('active')">
+        <i class="fa-regular fa-message"></i>
+        <span class="history-text">How to register a business in Nigeria</span>
+      </div>
+      <div class="history-item" onclick="this.classList.toggle('active')">
+        <i class="fa-regular fa-message"></i>
+        <span class="history-text">Write a pitch deck intro</span>
+      </div>
+      <div class="history-item" onclick="this.classList.toggle('active')">
+        <i class="fa-regular fa-message"></i>
+        <span class="history-text">Translate Yoruba proverbs</span>
+      </div>
+      <div class="history-item" onclick="this.classList.toggle('active')">
+        <i class="fa-regular fa-message"></i>
+        <span class="history-text">Explain Web3 in Pidgin English</span>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="sidebar-footer">
+      <div class="footer-btn">
+        <i class="fa-solid fa-sliders"></i> Settings
+      </div>
+      <div class="footer-btn">
+        <i class="fa-solid fa-circle-question"></i> Help &amp; FAQ
+      </div>
+      <div class="user-profile">
+        <div class="user-avatar-sm">JO</div>
+        <div class="user-info">
+          <div class="user-name">John Okonkwo</div>
+          <div class="user-plan">Free Plan</div>
+        </div>
+        <i class="fa-solid fa-ellipsis-vertical"></i>
+      </div>
+    </div>
+
+  </aside>
+
+  <!-- ══════════════════════════════════════════
+       MAIN
+  ══════════════════════════════════════════ -->
+  <div class="main">
+
+    <!-- Topbar -->
+    <div class="topbar">
+      <button class="hamburger" id="hamburger" onclick="toggleSidebar()">
+        <i class="fa-solid fa-bars"></i>
+      </button>
+      <div style="flex:1">
+        <div class="topbar-title">Food Delivery Business Plan</div>
+        <div class="topbar-sub" style="display:flex;align-items:center;gap:6px;margin-top:2px;">
+          <div class="status-dot"></div>
+          BLACK AI · Pidgin Mode
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button class="topbar-btn" title="Share"><i class="fa-solid fa-share-nodes"></i></button>
+        <button class="topbar-btn" title="Export"><i class="fa-solid fa-download"></i></button>
+        <button class="topbar-btn" title="More"><i class="fa-solid fa-ellipsis-vertical"></i></button>
+      </div>
+    </div>
+
+    <!-- Chat -->
+    <div class="chat-area" id="chatArea">
+
+      <!-- MSG 1: User -->
+      <div class="msg-row user" style="animation-delay:0.05s">
+        <div>
+          <div class="bubble bubble-user">
+            how you dey? i need help with my business plan
+            <span class="bubble-time">2:41 PM</span>
+          </div>
+        </div>
+        <div class="avatar avatar-user">JO</div>
+      </div>
+
+      <!-- MSG 2: AI -->
+      <div class="msg-row" style="animation-delay:0.15s">
+        <div class="avatar avatar-ai">B·AI</div>
+        <div>
+          <div class="bubble bubble-ai">
+            I dey fine o! 🔥 Na business plan you wan build? Make I help you.<br><br>
+            First, wetin kind of business be this — <strong>product</strong> or <strong>service</strong>? And which market you dey target — <strong>Nigeria</strong>, Africa, or global?
+            <span class="bubble-time">2:41 PM</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- MSG 3: User -->
+      <div class="msg-row user" style="animation-delay:0.25s">
+        <div>
+          <div class="bubble bubble-user">
+            na food delivery app for lagos
+            <span class="bubble-time">2:43 PM</span>
+          </div>
+        </div>
+        <div class="avatar avatar-user">JO</div>
+      </div>
+
+      <!-- MSG 4: AI — typewriter -->
+      <div class="msg-row" id="lastAiMsg" style="animation-delay:0.35s">
+        <div class="avatar avatar-ai">B·AI</div>
+        <div>
+          <div class="bubble bubble-ai" id="typewriterBubble">
+            <span id="typewriterText"></span><span class="typewriter-cursor" id="twCursor"></span>
+            <span class="bubble-time">2:44 PM</span>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /chat-area -->
+
+    <!-- Input -->
+    <div class="input-bar-wrap">
+      <div class="input-bar">
+        <button class="input-action-btn" title="Attach file"><i class="fa-solid fa-paperclip"></i></button>
+        <textarea
+          class="chat-input"
+          id="chatInput"
+          placeholder="Ask BLACK AI anything…"
+          rows="1"
+          onkeydown="handleKey(event)"
+          oninput="autoResize(this)"
+        ></textarea>
+        <button class="input-action-btn" title="Voice input" id="micBtn" onclick="toggleMic()">
+          <i class="fa-solid fa-microphone" id="micIcon"></i>
+        </button>
+        <button class="send-btn" id="sendBtn" onclick="sendMessage()">
+          <i class="fa-solid fa-paper-plane"></i>
+        </button>
+      </div>
+      <div class="input-hint">
+        BLACK AI can make mistakes. Verify important information.
+      </div>
+    </div>
+
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<script>
+  /* ═══════════════════════════════════════════
+     TYPEWRITER
+  ═══════════════════════════════════════════ */
+  const typewriterContent = [
+    { type: 'text', value: 'Omo, food delivery for Lagos — that one dey sweet! 🍛 Here\'s wetin your business plan go need:\n\n' },
+    { type: 'bold', value: 'Executive Summary' },
+    { type: 'text', value: '\nYour app connects Lagos residents to local restaurants and home chefs for fast delivery within 30–45 minutes.\n\n' },
+    { type: 'bold', value: 'Market Opportunity' },
+    { type: 'text', value: '\n• Lagos population: 15+ million people\n• Food delivery market growing 23% yearly in Nigeria\n• Main competitors: Chowdeck, Glovo, Jumia Food\n\n' },
+    { type: 'bold', value: 'Revenue Model' },
+    { type: 'text', value: '\n• 15–20% commission per order\n• ₦500–1,000 delivery fee from customers\n• Restaurant listing fee: ₦5,000/month\n\nYou wan make I write the full plan with financial projections?' }
+  ];
+
+  function buildHtmlFromSegments(segments, upToChar) {
+    let html = '';
+    let charCount = 0;
+    for (const seg of segments) {
+      const remaining = upToChar - charCount;
+      if (remaining <= 0) break;
+      const slice = seg.value.slice(0, remaining);
+      charCount += slice.length;
+      const escaped = slice
+        .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+        .replace(/\n/g,'<br>');
+      if (seg.type === 'bold') {
+        html += `<strong style="color:var(--accent2)">${escaped}</strong>`;
+      } else {
+        html += escaped;
+      }
+    }
+    return html;
+  }
+
+  const totalChars = typewriterContent.reduce((s,seg) => s + seg.value.length, 0);
+  let twIndex = 0;
+  const twEl   = document.getElementById('typewriterText');
+  const twCursor = document.getElementById('twCursor');
+  const chatArea = document.getElementById('chatArea');
+
+  function typeStep() {
+    if (twIndex <= totalChars) {
+      twEl.innerHTML = buildHtmlFromSegments(typewriterContent, twIndex);
+      twIndex++;
+      chatArea.scrollTop = chatArea.scrollHeight;
+      const delay = twIndex < 10 ? 40 : (Math.random() * 18 + 12);
+      setTimeout(typeStep, delay);
+    } else {
+      twCursor.style.display = 'none';
+    }
+  }
+
+  window.addEventListener('load', () => setTimeout(typeStep, 800));
+
+  /* ═══════════════════════════════════════════
+     SIDEBAR
+  ═══════════════════════════════════════════ */
+  function toggleSidebar() {
+    document.getElementById('sidebar').classList.toggle('open');
+    document.getElementById('overlay').classList.toggle('open');
+  }
+  function closeSidebar() {
+    document.getElementById('sidebar').classList.remove('open');
+    document.getElementById('overlay').classList.remove('open');
+  }
+
+  /* ═══════════════════════════════════════════
+     NEW CHAT
+  ═══════════════════════════════════════════ */
+  function startNewChat() {
+    const area = document.getElementById('chatArea');
+    area.innerHTML = `
+      <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:14px;opacity:0.5;padding:40px 0;">
+        <div style="font-size:38px;">🔥</div>
+        <div style="font-size:17px;font-weight:600;">How can I help you today?</div>
+        <div style="font-size:13px;color:var(--text-muted);">Ask me anything — business, tech, culture, language and more.</div>
+      </div>`;
+    closeSidebar();
+  }
+
+  /* ═══════════════════════════════════════════
+     TEXTAREA AUTO RESIZE
+  ═══════════════════════════════════════════ */
+  function autoResize(el) {
+    el.style.height = 'auto';
+    el.style.height = Math.min(el.scrollHeight, 160) + 'px';
+  }
+
+  /* ═══════════════════════════════════════════
+     KEY HANDLER
+  ═══════════════════════════════════════════ */
+  function handleKey(e) {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      sendMessage();
+    }
+  }
+
+  /* ═══════════════════════════════════════════
+     MIC TOGGLE (UI only)
+  ═══════════════════════════════════════════ */
+  let micActive = false;
+  function toggleMic() {
+    micActive = !micActive;
+    const btn  = document.getElementById('micBtn');
+    const icon = document.getElementById('micIcon');
+    if (micActive) {
+      btn.style.color = '#ef4444';
+      btn.style.background = 'rgba(239,68,68,0.15)';
+      icon.className = 'fa-solid fa-microphone-slash';
+    } else {
+      btn.style.color = '';
+      btn.style.background = '';
+      icon.className = 'fa-solid fa-microphone';
+    }
+  }
+
+  /* ═══════════════════════════════════════════
+     FAKE AI REPLIES
+  ═══════════════════════════════════════════ */
+  const fakeReplies = [
+    "No wahala! Tell me more — I go help you break am down step by step. 💪",
+    "Interesting question! For Lagos market, you go need to focus on speed and trust. Customers wan know their food go reach fresh.",
+    "Great point. The key players in this space dey charge around ₦700–₦1,500 per delivery. You fit undercut them small-small to build market share.",
+    "For your MVP, focus on one area of Lagos first — maybe Lekki or Victoria Island. Test am, get feedback, then expand. That na the smart move.",
+    "You wan talk about funding? There are angel investors and accelerators like Ventures Platform, Founders Factory Africa, and Y Combinator wey dey fund African startups. 🚀",
+    "I understand. Make I help you draft that section properly. Wetin be your target monthly order volume for Year 1?"
+  ];
+  let replyIndex = 0;
+
+  function getNow() {
+    return new Date().toLocaleTimeString('en-NG', { hour:'2-digit', minute:'2-digit' });
+  }
+
+  function appendUserBubble(text) {
+    const row = document.createElement('div');
+    row.className = 'msg-row user';
+    row.innerHTML = `
+      <div>
+        <div class="bubble bubble-user">
+          ${text.replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>')}
+          <span class="bubble-time">${getNow()}</span>
+        </div>
+      </div>
+      <div class="avatar avatar-user">JO</div>`;
+    chatArea.appendChild(row);
+    chatArea.scrollTop = chatArea.scrollHeight;
+  }
+
+  function appendTypingIndicator() {
+    const row = document.createElement('div');
+    row.className = 'typing-indicator';
+    row.id = 'typingIndicator';
+    row.innerHTML = `
+      <div class="avatar avatar-ai">B·AI</div>
+      <div class="typing-dots">
+        <span></span><span></span><span></span>
+      </div>`;
+    chatArea.appendChild(row);
+    chatArea.scrollTop = chatArea.scrollHeight;
+    return row;
+  }
+
+  function appendAiBubble(text) {
+    const row = document.createElement('div');
+    row.className = 'msg-row';
+    row.innerHTML = `
+      <div class="avatar avatar-ai">B·AI</div>
+      <div>
+        <div class="bubble bubble-ai">
+          ${text.replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>')}
+          <span class="bubble-time">${getNow()}</span>
+        </div>
+      </div>`;
+    chatArea.appendChild(row);
+    chatArea.scrollTop = chatArea.scrollHeight;
+  }
+
+  function sendMessage() {
+    const input = document.getElementById('chatInput');
+    const text  = input.value.trim();
+    if (!text) return;
+
+    // Pulse send button
+    const btn = document.getElementById('sendBtn');
+    btn.classList.add('pulse');
+    setTimeout(() => btn.classList.remove('pulse'), 400);
+
+    // Add user bubble
+    appendUserBubble(text);
+    input.value = '';
+    input.style.height = 'auto';
+
+    // Show typing after 1.5s, then reply
+    setTimeout(() => {
+      const indicator = appendTypingIndicator();
+      setTimeout(() => {
+        indicator.remove();
+        const reply = fakeReplies[replyIndex % fakeReplies.length];
+        replyIndex++;
+        appendAiBubble(reply);
+      }, 1800);
+    }, 1500);
+  }
+</script>
+</body>
+</html>
