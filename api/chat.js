@@ -779,6 +779,21 @@ module.exports = async (req, res) => {
     // Trim message history — keep last 8 pairs only
     const convMessages = messages.filter(m => m.role !== 'system').slice(-16);
 
+    // ── Language-specific instruction injection (from targetLanguage in request body) ──
+    const langInstructions = body.targetLanguage === 'yo'
+      ? 'CRITICAL: Reply ONLY IN YORUBA. Every single word must be Yoruba. Zero English, Pidgin, Igbo, Hausa.'
+      : body.targetLanguage === 'ig'
+        ? 'CRITICAL: Reply ONLY IN IGBO. Every single word must be Igbo. Zero English, Pidgin, Yoruba, Hausa.'
+        : body.targetLanguage === 'ha'
+          ? 'CRITICAL: Reply ONLY IN HAUSA. Every single word must be Hausa. Zero English, Pidgin, Yoruba, Igbo.'
+          : body.targetLanguage === 'edo'
+            ? 'CRITICAL: Reply ONLY IN EDO (Bini). Zero Pidgin words (dey, na, wetin, abeg), zero English.'
+            : body.targetLanguage === 'en'
+              ? 'CRITICAL: Reply ONLY IN ENGLISH. Zero Pidgin, zero Yoruba, zero Igbo, zero Hausa.'
+              : body.targetLanguage === 'pcm'
+                ? 'CRITICAL: Reply ONLY IN NIGERIAN PIDGIN ENGLISH. Zero English mixing. Zero Yoruba, Igbo, Hausa, Edo.'
+                : null;
+
     // ── Build compact system prompt ──────────────────────────────────────────
     const baseIdentity = `🔴 ABSOLUTE RULE #1 — LANGUAGE LOCK (NEVER BREAK THIS):
 You MUST detect the language of the user's CURRENT message and reply ONLY in that exact language. You are FORBIDDEN from switching languages mid-conversation unless the user EXPLICITLY asks you to (e.g. "speak English", "reply in Yoruba", "translate to Hausa").
@@ -815,8 +830,8 @@ ALWAYS WORKS (in the user's language):
 - Currency: 1 USD ≈ ₦1,600 | 1 GBP ≈ ₦2,000 | 1 EUR ≈ ₦1,750 (mid-2026 approx, check live for exact)`;
 
     const systemContent = searchResults
-      ? `${baseIdentity}\n\n${SELF_UPGRADE}\n\nLIVE SEARCH RESULTS:\n${searchResults}\n\nUse search results as primary source. Prefer them over training data for any current version/API/price info.`
-      : `${baseIdentity}\n\n${SELF_UPGRADE}\n\nAnswer from training data. Be thorough and specific. For version/API questions, note the date and suggest verifying at official docs.`;
+      ? `${langInstructions ? langInstructions + '\n\n' : ''}${baseIdentity}\n\n${SELF_UPGRADE}\n\nLIVE SEARCH RESULTS:\n${searchResults}\n\nUse search results as primary source. Prefer them over training data for any current version/API/price info.`
+      : `${langInstructions ? langInstructions + '\n\n' : ''}${baseIdentity}\n\n${SELF_UPGRADE}\n\nAnswer from training data. Be thorough and specific. For version/API questions, note the date and suggest verifying at official docs.`;
 
     const finalMessages = [{ role: 'system', content: systemContent }, ...convMessages];
 
