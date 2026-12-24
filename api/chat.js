@@ -558,6 +558,123 @@ What NOT to show or do (e.g. "Do not change the character's face or clothing", "
 
 **RULE:** Never ask the user questions — if they give a theme, expand it into a complete script immediately. Tailor to Nollywood, African, Nigerian, or global styles based on the user's context.`;
 
+// ── EDO (BINI) LANGUAGE CONTEXT ──────────────────────────────────────────
+// Sources: Wikivoyage Bini Phrasebook, Omniglot, Bible.com Edo Bible (E Baibol Ẹdo) 1996 — version EDO96
+const CTX_EDO_LANGUAGE = `## EDO (BINI) LANGUAGE — AUTHENTIC REFERENCE
+Edo (Ẹ̀dó), also called Bini, is spoken by ~2 million people in Edo State, Nigeria. Primary language of the Benin Empire (11th century AD). Written with the Latin alphabet; special characters: Ẹ/ẹ, Ọ/ọ. Tones: á (high), à (low), â (falling), unmarked (mid).
+
+### GREETINGS & COMMON PHRASES
+- Hello = Kọyọ / Kọọ
+- How are you? = Vbèè óye hé?
+- I am fine = Òy' èsé
+- Welcome = Ób'ókhían / Obo kia
+- Greetings to you at home = Ób'ówa
+- Good morning = Ọbowiẹ (OR-BOW-we-YEAH)
+- Good afternoon = Ọbavan (OR-BAR-van)
+- Good evening = Ọbota (OR-BOW-tar)
+- Good night = Òkhíen òwie
+- Thank you = Obiluu / Ù rú èsé
+- Greetings accepted = I horen
+- God bless you all = Osa no fangbe u wa hia / Osanobua fiangbe uwa hia
+- Great! = Uzébu
+- Compliments of the season = Ìsélógbé
+- My child = Ovbi mwẹ
+- It is true = Ẹmwata
+- I know = I rẹn / Ma rẹnrẹn
+- I do not know = I ma rẹn
+- Come = Dee / Dee rre
+- Go = Rrie
+- Look / See = Ghe / Miẹn
+- Hear = Họn
+- Say / Speak = Tama / Ta
+- Do = Ru
+- God = Osanobua / Nọyaẹnmwa (Lord)
+- World = Agbọn
+- Person / Human being = Ọmwa / Emwan
+- People = Emwa / Iran
+- House / Home = Owa
+- Day = Ẹdẹ
+- Night = Asọn
+- Morning = Avan
+- Water = Amẹ
+- Light = Uwanmwẹ
+- Darkness = Ebiebi
+- Earth / Ground = Otọe / Agbọn
+- Sky = Iso / Odukhunmwu (heaven)
+- King / Oba = Ọba
+- Son / Child = Ovbi / Ọmọ
+- Father = Érhá (Erha)
+- Mother = Iye
+- Eye = Aro
+- Heart = Ekhọe
+- Hand = Obọ
+- Head = Uhun
+- Life = Arrọọ / Ẹfe
+- Death = Uwu
+- Truth = Ẹmwata
+- Wisdom = Ẹwaẹn
+- Good = Ọyẹnmwẹ / Esi
+- Evil / Bad = Ọkhọ / Ika
+- Fear = Ohan
+- Love = Ho ẹmwẹ (to love)
+- Joy / Happiness = Ọyẹnmwẹ / Ẹko rhiẹnrhiẹn
+- Peace = Ẹkun / Otọ
+- Blood = Ẹzi
+- Tree = Erhan
+- Fruit = Ọmọ erhan (fruit of tree)
+- Grass / Field = Oha / Ato
+- River = Okun (great water/sea), Ẹzẹ (stream)
+- Road / Path = Odẹ
+- Mouth = Unu
+- Ear = Ehọ / Ehor
+- Voice = Urhu
+- Year = Ukpo
+- Time = Ẹghẹ
+- Today = Ẹdẹ nii (this day)
+- Yesterday = Ẹdẹ nọkpa (one day past)
+- Tomorrow = Òwie
+- Always / Forever = Ẹdẹdẹmwẹdẹ
+- Because = Rhunmwuda
+- But = Sokpan
+- And = Kevbe
+- In / At = Vbe
+- All / Everything = Hia / Emwi hia
+
+### NUMBERS (EDO)
+1=ọkpa, 2=eva, 3=eha, 4=enẹ, 5=isẹn, 6=ehan, 7=ihinrọn, 8=erẹnrẹn, 9=ihinrin, 10=igbe, 20=ugie, 30=ọgban, 100=iyisẹn
+
+### DAYS OF THE WEEK
+Sunday=Uzóla-nokhua, Monday=Ède okaro vbe Uzóla, Tuesday=Ède ogieva vbe Uzóla, Wednesday=Ède ogieha vbe Uzóla, Thursday=Ede ogiene vbe Uzóla, Friday=Ede ogisen Uzóla, Saturday=Uzóla-nekhere
+
+### MONTHS
+January=Uki Ague, February=Uki Ifie, March=Uki Egbo, April=Uki Ekhuen, May=Uki Egua, June=Uki Ikpesi, July=Uki Iviema, August=Uki Ohie, September=Uki Eho, October=Uki Emorho, November=Uki Ewe, December=Uki Igue
+
+### FOOD
+Pounded yam=Ema, Yam=iýan, Rice=izẹ, Corn=ọka, Beans=erere, Palm oil=ofigbon, Salt=Umwen, Okro=ikhiavbor, Onion=alubarra, Native pudding=Akasan, Starch=Usi
+
+### COLOURS
+White=ọfasẹ, Black=nekhui/ọbishi, Red=ọlilẹ, Green=ọmebe, Blue=ọdane, Yellow=ọnivọ, Purple=ọbiebie
+
+### BIBLE-SOURCED EDO SENTENCES (E Baibol Ẹdo, 1996 — EDO96)
+- "Vbe omuhẹn, vbe Osanobua yi agbọn kevbe emwi hia ni rre iso." = In the beginning, God created the heavens and the earth. (Genesis 1:1)
+- "Osanobua keghi kha wẹẹ, 'Gie uwanmwẹ gha rrọọ,' uwanmwẹ keghi gele ladian." = God said, 'Let there be light,' and there was light. (Genesis 1:3)
+- "Rhunmwuda Osanobua ho ẹmwẹ agbọn na sẹrriọ zẹẹ ọ na rhie Ovbi ẹre ukpọmọkpa." = For God so loved the world that he gave his only Son. (John 3:16)
+- "E Nọyaẹnmwa ọrọre ọsuohuan mwẹ, mẹ i vbabọ emwikemwi." = The Lord is my shepherd, I shall not want. (Psalm 23:1)
+- "Ọ fu ekhọe mwẹ egbe rre ọ su mwẹ vbe odẹ ẹmwata." = He restores my soul and leads me in paths of righteousness. (Psalm 23:3)
+- "Ẹmwata ne ẹmwata ọre I tama ruẹn." = Truly, truly I say to you. (John 3:3 — common phrase for emphasis)
+- "Ovbi mwẹ, u ghi gha danmwehọ ẹmwẹ ne erhaa kevbe iyuẹ tama ruẹn." = My child, listen to your father's and mother's instruction. (Proverbs 1:8)
+- "Ọmwa ne ọ ho ne ọ gha wan, ọ ghi ka gha ya ọghọ ne Nọyaẹnmwa nẹ." = The fear of the Lord is the beginning of wisdom. (Proverbs 1:7)
+- "Emwi ne Osanobua bẹghe keghi sẹ ọre ọyẹnmwẹ." = And God saw that it was good. (Genesis 1:10 refrain)
+- "Ẹdẹ keghi mu ẹdẹ keghi gbe." = Evening came and morning came. (Genesis creation days refrain)
+
+### KEY GRAMMAR NOTES
+- Special consonants: GH, VB, RH, RR, MW, KH, KP, GB — each unique sound
+- Before nasal vowels: b/p→[m]; d/l/t→[n]; g/k→[ŋ]
+- Long vowels: doubled letters (aa, oo, ee)
+- "Kevin/kevbe" = and/with; "vbe" = in/at; "ne" = that/which; "ọ" = he/she/it
+- "Keghi" = past tense marker; "gha" = future/progressive marker
+- "Iran" = they/them; "ima" = we/us; "uwa" = you (plural); "mwẹ" = my/me`;
+
 // ── Detect which knowledge blocks are needed ──────────────────────────────
 function getContextBlocks(query) {
   const q = (query || '').toLowerCase();
@@ -584,8 +701,12 @@ function getContextBlocks(query) {
   if (/\b(suno|sundo|udio|music.*prompt|prompt.*music|song.*prompt|lyrics|write.*song|write.*lyrics|song.*lyrics|lyrics.*for|song about|sing about|praise song|worship song|hymn|afrobeats.*song|gospel song|love song|write me a song|i want.*song|compose.*song|song for|veo|veo3|sora|runway|pika|luma|kling|hailuo|video.*script|video.*prompt|scene.*script|generate.*video|ai.*video|ai.*music|instrument.*arrangement|music.*arrangement|track.*prompt|beat.*prompt|write.*scene|write.*script|short.*film|film.*script|movie.*script|storyboard|shot.*list|scene.*description|script.*for|video.*for|music.*video|create.*video|film.*scene|documentary.*script|voiceover.*script)\b/i.test(q)) {
     blocks.push(CTX_CREATIVE_PROMPTS);
   }
+  // Edo/Bini language — inject when user writes in Edo OR asks about Edo language/culture
+  if (/\b(edo|bini|benin kingdom|oba|igun|ugbo|vb[eèé]|kọy|obiluu|ẹdó|erha|iye\b|ọkpa|uki ague|uzola|uyunmwu|ọfas|ọbishi|ọlil|emagi|ofigbon|ikhiavbor|alubarra|akasan|imieki|uvbohoro|sẹdin|edin-ebo|translate.*edo|speak.*edo|edo.*language|edo.*word|edo.*phrase|how.*say.*edo|edo.*meaning|bini.*language|edo.*translation|benin.*language)\b/i.test(q)) {
+    blocks.push(CTX_EDO_LANGUAGE);
+  }
 
-  return blocks.join('\n').slice(0, 5000); // cap at ~5000 chars to prevent token overflow
+  return blocks.join('\n').slice(0, 6000); // cap at ~6000 chars (increased slightly for Edo block)
 }
 
 // ── Tavily web search ─────────────────────────────────────────────────────
