@@ -560,8 +560,11 @@ What NOT to show or do (e.g. "Do not change the character's face or clothing", "
 
 // ── EDO (BINI) LANGUAGE CONTEXT ──────────────────────────────────────────
 // Sources: Wikivoyage Bini Phrasebook, Omniglot, Bible.com Edo Bible (E Baibol Ẹdo) 1996 — version EDO96
-const CTX_EDO_LANGUAGE = `## EDO (BINI) LANGUAGE — AUTHENTIC REFERENCE
+const CTX_EDO_LANGUAGE = `## EDO (BINI) LANGUAGE — COMPREHENSIVE REFERENCE (EDO96 Bible + Cultural Sources)
 Edo (Ẹ̀dó), also called Bini, is spoken by ~2 million people in Edo State, Nigeria. Primary language of the Benin Empire (11th century AD). Written with the Latin alphabet; special characters: Ẹ/ẹ, Ọ/ọ. Tones: á (high), à (low), â (falling), unmarked (mid).
+
+### EDO BIBLE BOOK NAMES (E Baibol Ẹdo — EDO96, 1996, United Bible Societies)
+Genesis=Gẹnẹsis, Exodus=Exodos, Psalms=Iziẹ, Proverbs=Itan, Matthew=Matiu, John=Jọn
 
 ### GREETINGS & COMMON PHRASES
 - Hello = Kọyọ / Kọọ
@@ -575,9 +578,8 @@ Edo (Ẹ̀dó), also called Bini, is spoken by ~2 million people in Edo State, N
 - Good night = Òkhíen òwie
 - Thank you = Obiluu / Ù rú èsé
 - Greetings accepted = I horen
-- God bless you all = Osa no fangbe u wa hia / Osanobua fiangbe uwa hia
+- God bless you all = Osanobua fiangbe uwa hia
 - Great! = Uzébu
-- Compliments of the season = Ìsélógbé
 - My child = Ovbi mwẹ
 - It is true = Ẹmwata
 - I know = I rẹn / Ma rẹnrẹn
@@ -588,57 +590,142 @@ Edo (Ẹ̀dó), also called Bini, is spoken by ~2 million people in Edo State, N
 - Hear = Họn
 - Say / Speak = Tama / Ta
 - Do = Ru
-- God = Osanobua / Nọyaẹnmwa (Lord)
-- World = Agbọn
-- Person / Human being = Ọmwa / Emwan
-- People = Emwa / Iran
-- House / Home = Owa
-- Day = Ẹdẹ
-- Night = Asọn
-- Morning = Avan
-- Water = Amẹ
-- Light = Uwanmwẹ
-- Darkness = Ebiebi
-- Earth / Ground = Otọe / Agbọn
-- Sky = Iso / Odukhunmwu (heaven)
-- King / Oba = Ọba
-- Son / Child = Ovbi / Ọmọ
-- Father = Érhá (Erha)
-- Mother = Iye
-- Eye = Aro
-- Heart = Ekhọe
-- Hand = Obọ
-- Head = Uhun
-- Life = Arrọọ / Ẹfe
-- Death = Uwu
-- Truth = Ẹmwata
-- Wisdom = Ẹwaẹn
-- Good = Ọyẹnmwẹ / Esi
-- Evil / Bad = Ọkhọ / Ika
-- Fear = Ohan
-- Love = Ho ẹmwẹ (to love)
-- Joy / Happiness = Ọyẹnmwẹ / Ẹko rhiẹnrhiẹn
-- Peace = Ẹkun / Otọ
-- Blood = Ẹzi
-- Tree = Erhan
-- Fruit = Ọmọ erhan (fruit of tree)
-- Grass / Field = Oha / Ato
-- River = Okun (great water/sea), Ẹzẹ (stream)
-- Road / Path = Odẹ
-- Mouth = Unu
-- Ear = Ehọ / Ehor
-- Voice = Urhu
-- Year = Ukpo
-- Time = Ẹghẹ
-- Today = Ẹdẹ nii (this day)
-- Yesterday = Ẹdẹ nọkpa (one day past)
-- Tomorrow = Òwie
-- Always / Forever = Ẹdẹdẹmwẹdẹ
-- Because = Rhunmwuda
-- But = Sokpan
-- And = Kevbe
-- In / At = Vbe
-- All / Everything = Hia / Emwi hia
+
+### CORE VOCABULARY (from E Baibol Ẹdo EDO96)
+- Osanobua = God
+- Nọyaẹnmwa = The Lord
+- Agbọn = world / earth
+- Ẹrinmwi = heaven
+- Arrọọ / Ẹfe = life / soul
+- Uwu = death
+- Ẹmwata = truth / truly
+- Ẹwaẹn = wisdom
+- Orhiọn = spirit / wind
+- Uwanmwẹ = light
+- Ebiebi = darkness
+- Iso = sky / heavens
+- Otọe = ground / earth
+- Okun = sea / great water
+- Ẹzẹ = stream / river
+- Erhan = tree
+- Ọmọ erhan = fruit of tree
+- Oha = field / grass
+- Odẹ = road / path
+- Owa = house / home
+- Ẹdẹ = day
+- Avan = morning
+- Asọn = night
+- Ẹghẹ = time
+- Ukpo = year
+- Uki = month
+- Emwa = people
+- Ọmwa = person
+- Emwan = human being
+- Iran = they / them
+- Ima = we / us
+- Uwa = you (plural)
+- Mwẹ = my / me
+- Ọtiọnrẹn = his / her (another person)
+- Ovbi = son / child of
+- Ọmọ = child
+- Erha = father
+- Iye = mother
+- Erha nokhua = grandfather
+- Ọba = king
+- Obọ = hand
+- Aro = eye / face
+- Ehọ = ear
+- Unu = mouth
+- Urhu = voice
+- Uhun = head
+- Ekhọe = heart
+- Ẹzi = blood
+- Egbe = body / self
+- Eto = hair
+- Ẹtin = power / authority / spirit
+- Ikinnegbe = flesh (born of flesh)
+- Uyinmwẹ = righteousness / goodness
+- Ọkhọ = evil / sin
+- Ika = wickedness
+- Ẹsọhẹ = grace
+- Ọmaa = blessed / happy
+- Ohan = fear
+- Ẹko = joy / gladness
+- Orukhọ = sin / wrongdoing
+- Ifiangbe = blessing
+- Uvuọnmwẹ = gift / giving
+- Imuohan = offering / sacrifice
+- Arriọba = kingdom
+- Arriọba ẹrinmwi = Kingdom of Heaven
+- Arriọba Osanobua = Kingdom of God
+- Nọbuohiẹn = judge / judgement
+- Ikọ = court / case
+- Eghan = prison
+- Ọsuohuan = shepherd
+- Oteghe ohuan = lamb
+- Omuhẹn = beginning
+- Ẹdẹdẹmwẹdẹ = forever / always / eternal
+
+### KEY VERBS (EDO)
+- Khian = to go / walk / become
+- Rrie = to go (away)
+- Dee / Rre = to come
+- Miẹn = to see / find
+- Họn = to hear
+- Tama = to tell / say to
+- Ta = to say / speak
+- Ghe = to look / watch
+- Ru = to do / make
+- Yi = to create / make (God creating)
+- Mwẹ = to have
+- Rrọọ = to be / exist
+- Rẹn = to know
+- Khare = to prophesy / foretell
+- Gualọ = to seek / look for
+- Ho ẹmwẹ = to love
+- Rhie = to give
+- Viọ = to send / place
+- Fian = to throw / put
+- Muẹn = to take / carry
+- Lele = to follow
+- Deba = to be with
+
+### KEY GRAMMAR PARTICLES
+- Vbe = in / at / when
+- Ne = that / which / who / for
+- Kevbe = and / with / also
+- Sokpan = but / however
+- Rhunmwuda = because / therefore
+- Deghẹ = if / when / although
+- Ọre = it is / he is / that is
+- Keghi = past tense marker
+- Gha = future / progressive marker
+
+### BEATITUDES (Matthew 5) — Edo (EDO96)
+"Ọ maa ne iran ni rẹnrẹn ighe ivbiogue iran khin vbe orhiọn, iran ọre ọ yan Arriọba ẹrinmwi!" = Blessed are the poor in spirit, for theirs is the Kingdom of Heaven. (Matt 5:3)
+"Ọ maa ne iran ni khiẹ, Osanobua gha fu iran ẹko rre!" = Blessed are those who mourn, for God will comfort them. (Matt 5:4)
+"Ọ maa ne iran ni fu, iran ọre emwi ne Osanobua ve gha sẹ ọre obọ!" = Blessed are the meek, for they shall inherit the earth. (Matt 5:5)
+"Ọ maa ne iran ni rhiegba ye ẹmwẹ ne a ru nọ yẹ Osa, Osanobua gha gie ẹko vuọn iran fẹfẹfẹ!" = Blessed are those who hunger for righteousness. (Matt 5:6)
+"Ọ maa ne iran ni tohan emwa ọvbehe, Osanobua gha tohan iran!" = Blessed are the merciful, for God will show them mercy. (Matt 5:7)
+"Ọ maa ne iran ne ekhọe ẹre hianrẹn, iran gha miẹn Osanobua aro!" = Blessed are the pure in heart, for they shall see God. (Matt 5:8)
+"Ọ maa ne iran ni gualọ ọfumwegbe emwa, Osanobua gha tie iran ivbi irẹn!" = Blessed are the peacemakers, for God will call them His children. (Matt 5:9)
+
+### JOHN 1 KEY VERSES (EDO96)
+"Vbe a te do yi agbọn na, Ẹmwẹ ne a guan rrọọ nẹ" = In the beginning was the Word (John 1:1)
+"Nene Ẹmwẹ keghi khian ọmwa ne agbọn, ọ keghi do gu ima gha rrọọ" = The Word became flesh and dwelt among us (John 1:14)
+"Uwanmwẹ na kegha baa vbe uwu ebiebi, ebiebi ma he sẹtin dọ ẹre yọ" = The light shines in darkness, the darkness could not overcome it (John 1:5)
+"Ẹsọhẹ kevbe ẹmwata la obọ Jesu Kristi rre" = Grace and truth came through Jesus Christ (John 1:17)
+
+### PSALM 23 (FULL — EDO96)
+Title: "E Nọyaẹnmwa Ọsuohuan Mwa" (The Lord is My Shepherd)
+V1: "E Nọyaẹnmwa ọrọre ọsuohuan mwẹ, mẹ i vbabọ emwikemwi." = The Lord is my shepherd, I shall not want.
+V2: "Ọ mu mwẹ lovbiẹ vbe oha ne ọ furre, ọ rhie mwẹ gha rriẹ ẹzẹ ne ọ furre khuẹrhẹ." = He makes me lie down in green pastures, leads me beside still waters.
+V3: "Ọ fu ekhọe mwẹ egbe rre ọ su mwẹ vbe odẹ ẹmwata, rhunmwuda eni ẹnrẹn." = He restores my soul and leads me in paths of righteousness for His name's sake.
+V4: "Vbe ẹmwata, mẹ gha rhe gha khian vbe adesẹ uguowẹ, ọghe aghọnghọn uwu, ohan ọkhọ rhọkpa i ra mu mwẹ; Nọyaẹnmwa, rhunmwuda, wẹ deba mwẹ." = Even though I walk through the valley of the shadow of death, I will fear no evil, for You are with me.
+V5: "Orhokhua ruẹ kevbe ọkpọ ruẹ ehia tan obọ gue mwẹ." = Your rod and your staff, they comfort me.
+V6: "Wẹ ye evbare mẹ re, sirra iran ne eghian mwẹ. Wẹ mu ọghọ orhunmwuyẹn yọ mwẹ egbe." = You prepare a table before me in the presence of my enemies, you anoint my head with oil.
+V7: "Aro mwẹ dae wẹ aro ne ọma kevbe aho ẹmwẹ ọmwa ruẹn, gha gunmwẹ gha rrọọ, vbe ẹdagbọn mwẹ hia." = Surely goodness and mercy shall follow me all the days of my life.
+V8: "Kevbe wẹ, owa ruẹ ọ re imẹ ra gha ye vbe ẹdẹ hia ni I gha ya vbe agbọn." = And I will dwell in the house of the Lord forever.
 
 ### NUMBERS (EDO)
 1=ọkpa, 2=eva, 3=eha, 4=enẹ, 5=isẹn, 6=ehan, 7=ihinrọn, 8=erẹnrẹn, 9=ihinrin, 10=igbe, 20=ugie, 30=ọgban, 100=iyisẹn
@@ -650,18 +737,18 @@ Sunday=Uzóla-nokhua, Monday=Ède okaro vbe Uzóla, Tuesday=Ède ogieva vbe Uzó
 January=Uki Ague, February=Uki Ifie, March=Uki Egbo, April=Uki Ekhuen, May=Uki Egua, June=Uki Ikpesi, July=Uki Iviema, August=Uki Ohie, September=Uki Eho, October=Uki Emorho, November=Uki Ewe, December=Uki Igue
 
 ### FOOD
-Pounded yam=Ema, Yam=iýan, Rice=izẹ, Corn=ọka, Beans=erere, Palm oil=ofigbon, Salt=Umwen, Okro=ikhiavbor, Onion=alubarra, Native pudding=Akasan, Starch=Usi
+Pounded yam=Ema, Yam=iýan, Rice=izẹ, Corn=ọka, Beans=erere, Palm oil=ofigbon, Salt=Umwen, Okro=ikhiavbor, Onion=alubarra
 
 ### COLOURS
-White=ọfasẹ, Black=nekhui/ọbishi, Red=ọlilẹ, Green=ọmebe, Blue=ọdane, Yellow=ọnivọ, Purple=ọbiebie
+White=ọfasẹ, Black=nekhui/ọbishi, Red=ọlilẹ, Green=ọmebe, Blue=ọdane, Yellow=ọnivọ
 
-### BIBLE-SOURCED EDO SENTENCES (E Baibol Ẹdo, 1996 — EDO96)
+### KEY BIBLE SENTENCES (EDO96)
 - "Vbe omuhẹn, vbe Osanobua yi agbọn kevbe emwi hia ni rre iso." = In the beginning, God created the heavens and the earth. (Genesis 1:1)
 - "Osanobua keghi kha wẹẹ, 'Gie uwanmwẹ gha rrọọ,' uwanmwẹ keghi gele ladian." = God said, 'Let there be light,' and there was light. (Genesis 1:3)
 - "Rhunmwuda Osanobua ho ẹmwẹ agbọn na sẹrriọ zẹẹ ọ na rhie Ovbi ẹre ukpọmọkpa." = For God so loved the world that he gave his only Son. (John 3:16)
 - "E Nọyaẹnmwa ọrọre ọsuohuan mwẹ, mẹ i vbabọ emwikemwi." = The Lord is my shepherd, I shall not want. (Psalm 23:1)
 - "Ọ fu ekhọe mwẹ egbe rre ọ su mwẹ vbe odẹ ẹmwata." = He restores my soul and leads me in paths of righteousness. (Psalm 23:3)
-- "Ẹmwata ne ẹmwata ọre I tama ruẹn." = Truly, truly I say to you. (John 3:3 — common phrase for emphasis)
+- "Ẹmwata ne ẹmwata ọre I tama ruẹn." = Truly, truly I say to you. (John 3:3)
 - "Ovbi mwẹ, u ghi gha danmwehọ ẹmwẹ ne erhaa kevbe iyuẹ tama ruẹn." = My child, listen to your father's and mother's instruction. (Proverbs 1:8)
 - "Ọmwa ne ọ ho ne ọ gha wan, ọ ghi ka gha ya ọghọ ne Nọyaẹnmwa nẹ." = The fear of the Lord is the beginning of wisdom. (Proverbs 1:7)
 - "Emwi ne Osanobua bẹghe keghi sẹ ọre ọyẹnmwẹ." = And God saw that it was good. (Genesis 1:10 refrain)
@@ -671,7 +758,7 @@ White=ọfasẹ, Black=nekhui/ọbishi, Red=ọlilẹ, Green=ọmebe, Blue=ọda
 - Special consonants: GH, VB, RH, RR, MW, KH, KP, GB — each unique sound
 - Before nasal vowels: b/p→[m]; d/l/t→[n]; g/k→[ŋ]
 - Long vowels: doubled letters (aa, oo, ee)
-- "Kevin/kevbe" = and/with; "vbe" = in/at; "ne" = that/which; "ọ" = he/she/it
+- "Kevbe" = and/with; "vbe" = in/at; "ne" = that/which; "ọ" = he/she/it
 - "Keghi" = past tense marker; "gha" = future/progressive marker
 - "Iran" = they/them; "ima" = we/us; "uwa" = you (plural); "mwẹ" = my/me`;
 

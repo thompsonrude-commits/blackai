@@ -12,9 +12,10 @@ import { RotatingLogoHero } from './RotatingLogo';
 interface HomePageProps {
   user: any;
   isAdmin: boolean;
+  onPluginOpen: (plugin: 'calculator' | 'currency') => void;
 }
 
-export default function HomePage({ user, isAdmin }: HomePageProps) {
+export default function HomePage({ user, isAdmin, onPluginOpen }: HomePageProps) {
   const navigate = useNavigate();
 
   const features = [
@@ -44,7 +45,7 @@ export default function HomePage({ user, isAdmin }: HomePageProps) {
   console.log('HomePage - User:', user?.email, 'isAdmin:', isAdmin);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-black via-[#0a0a0a] to-black flex flex-col items-center justify-center p-4 overflow-y-auto">
+    <div className="min-h-screen bg-[#1e1e2e] flex flex-col items-center justify-center p-4 overflow-y-auto">
       {/* Debug Banner - only show in development */}
       {user && (
         <div className="fixed top-4 right-4 bg-black/80 border border-[#00ff88]/30 rounded-lg p-3 text-xs z-50">
@@ -161,13 +162,46 @@ export default function HomePage({ user, isAdmin }: HomePageProps) {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.7 + idx * 0.1 }}
-              className="bg-white/5 backdrop-blur-sm border border-white/10 rounded-xl p-6 hover:bg-white/10 transition-all hover:border-[#00ff88]/30"
+              className="bg-[#252538] border border-[#00ff88]/20 rounded-xl p-6 hover:bg-[#2a2a40] transition-all hover:border-[#00ff88]/40"
+              style={{ boxShadow: '8px 8px 16px #0d0d1a, -8px -8px 16px #2d2d4a' }}
             >
               <div className="text-[#00ff88] mb-4">{feature.icon}</div>
               <h3 className="text-white font-bold text-lg mb-2">{feature.title}</h3>
               <p className="text-white/60 text-sm">{feature.description}</p>
             </motion.div>
           ))}
+        </motion.div>
+
+        {/* Free Plugins Section */}
+        <motion.div
+          initial={{ opacity: 0, y: 40 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.9 }}
+          className="mb-16"
+        >
+          <h2 className="text-white/80 font-bold text-lg mb-4 text-center">⚡ Free Plugins</h2>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            {[
+              { icon: '📐', title: 'Calculator', description: 'Quick math calculations', action: () => onPluginOpen('calculator') },
+              { icon: '💱', title: 'Currency Converter', description: 'NGN ↔ USD, GBP, EUR and more', action: () => onPluginOpen('currency') },
+              { icon: '📖', title: 'Bible Reader', description: 'Edo, Igbo, Yoruba & Hausa Bible', action: () => navigate('/bible') },
+              { icon: '🗺️', title: 'Map / Directions', description: 'Ask the AI for directions or maps', action: () => navigate('/chat') },
+            ].map((plugin, idx) => (
+              <motion.button
+                key={idx}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 1.0 + idx * 0.08 }}
+                onClick={plugin.action}
+                className="text-left bg-[#252538] border border-[#00ff88]/20 rounded-xl p-5 hover:border-[#00ff88]/50 transition-all"
+                style={{ boxShadow: '8px 8px 16px #0d0d1a, -8px -8px 16px #2d2d4a' }}
+              >
+                <div className="text-3xl mb-3">{plugin.icon}</div>
+                <h3 className="text-white font-bold text-sm mb-1">{plugin.title}</h3>
+                <p className="text-white/50 text-xs">{plugin.description}</p>
+              </motion.button>
+            ))}
+          </div>
         </motion.div>
 
         {/* Stats Section */}
@@ -199,12 +233,12 @@ export default function HomePage({ user, isAdmin }: HomePageProps) {
 
         {/* Footer Note */}
         <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 1.2 }}
-          className="text-center mt-12 text-white/40 text-sm"
+          initial={{opacity: 0}}
+          animate={{opacity: 1}}
+          transition={{delay: 1.4}}
+          className="text-center mt-12 text-white/50 text-sm"
         >
-          <p>Powered by advanced AI technology • Built with ❤️ in Africa</p>
+          <p>© 2026 Oboxa Technologies Limited</p>
         </motion.div>
       </div>
     </div>

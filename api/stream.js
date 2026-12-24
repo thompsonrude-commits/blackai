@@ -14,10 +14,17 @@ module.exports = async (req, res) => {
 
   // Direct Groq API call (same as chat endpoint)
   try {
-    const { messages, temperature = 0.7, maxTokens = 2048 } = req.body;
+    const { temperature = 0.7, maxTokens = 2048 } = req.body;
+    let { messages } = req.body;
     
     if (!messages || !Array.isArray(messages)) {
       return res.status(400).json({ error: 'messages array required' });
+    }
+
+    const today = new Date().toISOString().split('T')[0];
+    const hasSystemMessage = messages.some(m => m.role === 'system');
+    if (!hasSystemMessage) {
+      messages = [{ role: 'system', content: 'You are BLACK AI — Africa\'s most intelligent AI companion. Created by Obosa Thompson Emuze. Today: ' + today + '. Reply in the language the user writes in. Keep casual messages short (1-3 sentences). For knowledge questions, give deep specialist answers.' }, ...messages];
     }
 
     const GROQ_KEY = process.env.GROQ_API_KEY || process.env.GROQ_KEY || process.env.VITE_GROQ_KEY;

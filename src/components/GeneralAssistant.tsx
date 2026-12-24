@@ -278,10 +278,7 @@ NEVER "me go/dey" → ALWAYS "I go/dey". NEVER "tell I" → ALWAYS "tell me"
 
 CRITICAL: Use ONLY real Nigerian Pidgin words. NEVER invent words or use fake Edo/African-sounding words.
 Examples of CORRECT Pidgin: "How far?", "I dey fine", "Wetin dey happen?", "Make I help you", "You fit do am"
-NEVER use made-up words like: "gbo", "mɔ̀", "nkà", "n'kwo", "ọkpa" - these are NOT Pidgin!` : ''}${langName.includes('Edo') || langName.includes('Bini') ? `
-REPLY ONLY IN EDO (Bini). Zero Pidgin, zero English, zero other languages. Use verified Edo vocabulary: Kọyọ=Hello, Vbèè óye hé?=How are you?, Ọy' ẹsé=I am fine, Ọbowiẹ=Good morning, Ọbahvan=Good afternoon, Ọbota=Good evening, Ọse/Uru ẹsẹ=Thank you, Osanobua=God, Lahọ=Please.
-If you are unsure of an Edo word, say so in Edo or use a close equivalent — never switch to Pidgin or English.
-ENGLISH ONLY: Use clear, standard English. No Pidgin, no Yoruba, no Igbo, no Hausa mixing.` : ''}
+NEVER use made-up words like: "gbo", "mɔ̀", "nkà", "n'kwo", "ọkpa" - these are NOT Pidgin!` : ''}
 
 # RESPONSE STYLE
 - SHORT for simple questions (1-3 sentences), DEEP for complex ones
@@ -974,6 +971,11 @@ export default function GeneralAssistant({ user, isAdmin, currentSessionId, onOp
     setSelectedLanguage('pcm');
     initializeDefaultProviders();
     rebuildSystemPrompt();
+    // Signal that chat is now active
+    window.dispatchEvent(new CustomEvent('blackai:chat-active'));
+    return () => {
+      window.dispatchEvent(new CustomEvent('blackai:chat-idle'));
+    };
   }, [rebuildSystemPrompt]);
 
   useEffect(() => {
@@ -1133,6 +1135,7 @@ export default function GeneralAssistant({ user, isAdmin, currentSessionId, onOp
   }, []);
 
   const sendMessage = useCallback(async (text: string) => {
+    window.dispatchEvent(new CustomEvent('blackai:chat-active'));
     if ((!text.trim() && pendingFiles.length === 0) || isBusy) return;
     const userMessage = text.trim();
     setInput(''); setIsBusy(true); stoppedRef.current = false; setLogoState('processing');
@@ -2126,7 +2129,7 @@ Use these meanings when the source contains these Edo phrases.`;
           <button type="button" onClick={() => setShowAttachMenu(v => !v)} className="shrink-0 p-1 sm:p-1.5 rounded-full text-[#00ff88]/50 hover:text-[#00ff88] transition-all"><Plus size={18} className="sm:w-5 sm:h-5" /></button>
           <button type="button" onClick={() => { setVisionMode('vision'); setShowVision(true); }} className="shrink-0 p-1.5 sm:p-2 rounded-full text-[#00ff88]/50 hover:text-[#00ff88] transition-all" title="Vision Camera"><Camera size={20} className="sm:w-[22px] sm:h-[22px]" /></button>
           <button type="button" onClick={() => { setVisionMode('ocr'); setShowVision(true); }} className="shrink-0 p-1.5 sm:p-2 rounded-full text-[#00ff88]/50 hover:text-[#00ff88] transition-all" title="OCR - Extract Text"><ScanText size={20} className="sm:w-[22px] sm:h-[22px]" /></button>
-          <textarea ref={inputRef} value={input} onChange={e => setInput(e.target.value)} onKeyDown={handleKeyDown} placeholder={placeholderText} rows={1} className="flex-1 bg-transparent outline-none text-sm sm:text-base placeholder-[#00ff88]/30 text-white resize-none max-h-20 sm:max-h-24 overflow-y-auto caret-[#00ff88]" />
+          <textarea ref={inputRef} value={input} onChange={e => setInput(e.target.value)} onKeyDown={handleKeyDown} onFocus={() => window.dispatchEvent(new CustomEvent('blackai:chat-active'))} placeholder={placeholderText} rows={1} className="flex-1 bg-transparent outline-none text-sm sm:text-base placeholder-[#00ff88]/30 text-white resize-none max-h-20 sm:max-h-24 overflow-y-auto caret-[#00ff88]" />
           <div className="shrink-0"><VoiceAssistantDropdown onVoiceInput={(text) => sendMessage(text)} onSpeakerToggle={(enabled) => {
             setSpeakerEnabled(enabled);
             const nextMode: TeachingDeliveryMode = enabled ? 'audio_text' : 'text';

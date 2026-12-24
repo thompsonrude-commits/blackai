@@ -47,6 +47,7 @@ export default function MinimalSidebar({
   const [loading, setLoading] = useState(true);
   const [isMobile, setIsMobile] = useState(false);
   const [showAccount, setShowAccount] = useState(false);
+  const [chatActive, setChatActive] = useState(false);
   const navigate = useNavigate();
 
   // Detect mobile
@@ -62,6 +63,25 @@ export default function MinimalSidebar({
     window.addEventListener('resize', checkMobile);
     return () => window.removeEventListener('resize', checkMobile);
   }, []);
+
+  // Listen for chat-active / chat-idle events
+  useEffect(() => {
+    const onActive = () => setChatActive(true);
+    const onIdle = () => setChatActive(false);
+    window.addEventListener('blackai:chat-active', onActive);
+    window.addEventListener('blackai:chat-idle', onIdle);
+    return () => {
+      window.removeEventListener('blackai:chat-active', onActive);
+      window.removeEventListener('blackai:chat-idle', onIdle);
+    };
+  }, []);
+
+  // Auto-hide when chat becomes active
+  useEffect(() => {
+    if (chatActive) {
+      setIsOpen(false);
+    }
+  }, [chatActive]);
 
   // Load chat sessions
   useEffect(() => {
@@ -200,6 +220,52 @@ export default function MinimalSidebar({
 
             {/* Chat history */}
             <div className="flex-1 overflow-y-auto p-2">
+              {/* LANGUAGES section */}
+              <div className="mb-3">
+                <p className="text-[10px] font-bold text-[#00ff88]/50 uppercase tracking-widest px-2 mb-2">Languages</p>
+                <div className="space-y-1">
+                  {[
+                    { label: 'Edo', flag: '🇳🇬', path: '/language/edo' },
+                    { label: 'Igbo', flag: '🇳🇬', path: '/language/igbo' },
+                    { label: 'Hausa', flag: '🇳🇬', path: '/language/hausa' },
+                    { label: 'Yoruba', flag: '🇳🇬', path: '/language/yoruba' },
+                  ].map(lang => (
+                    <button
+                      key={lang.path}
+                      onClick={() => navigate(lang.path)}
+                      className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-white/70 hover:bg-[#00ff88]/10 hover:text-[#00ff88] transition-all text-left"
+                    >
+                      <span>{lang.flag}</span>
+                      <span>{lang.label}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* PLUGINS section */}
+              <div className="mb-3">
+                <p className="text-[10px] font-bold text-[#00ff88]/50 uppercase tracking-widest px-2 mb-2">Plugins</p>
+                <div className="grid grid-cols-4 gap-1 px-1">
+                  {[
+                    { icon: '📐', label: 'Calculator', action: () => window.dispatchEvent(new CustomEvent('blackai:open-plugin', { detail: { plugin: 'calculator' } })) },
+                    { icon: '💱', label: 'Currency', action: () => window.dispatchEvent(new CustomEvent('blackai:open-plugin', { detail: { plugin: 'currency' } })) },
+                    { icon: '📖', label: 'Bible', action: () => navigate('/bible') },
+                    { icon: '🗺️', label: 'Map', action: () => navigate('/chat') },
+                  ].map(plugin => (
+                    <button
+                      key={plugin.label}
+                      onClick={plugin.action}
+                      title={plugin.label}
+                      className="flex flex-col items-center gap-1 p-2 rounded-lg hover:bg-[#00ff88]/10 transition-all"
+                    >
+                      <span className="text-xl">{plugin.icon}</span>
+                      <span className="text-[9px] text-white/50">{plugin.label}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="border-t border-[#00ff88]/10 mb-2" />
               {loading ? (
                 <div className="flex items-center justify-center py-8">
                   <div className="w-6 h-6 border-2 border-[#00ff88] border-t-transparent rounded-full animate-spin" />

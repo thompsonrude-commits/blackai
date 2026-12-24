@@ -1,4 +1,7 @@
-﻿import React, { useState, useEffect, useCallback } from 'react';
+﻿import FloatingCalculator from './components/FloatingCalculator';
+import CurrencyConverter from './components/CurrencyConverter';
+import NigerianBibleReader from './components/NigerianBibleReader';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Routes, Route, useNavigate, useLocation, Navigate } from 'react-router-dom';
 import { onAuthStateChanged, User } from 'firebase/auth';
 import { auth, signOut } from './lib/firebase';
@@ -111,6 +114,8 @@ export default function App() {
   const [loading, setLoading] = useState(true);
   const [showLibrary, setShowLibrary] = useState(false);
   const [currentSessionId, setCurrentSessionId] = useState<string | undefined>(undefined);
+  const [showCalculator, setShowCalculator] = useState(false);
+  const [showCurrency, setShowCurrency] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -147,6 +152,16 @@ export default function App() {
   useEffect(() => {
     if (user && user.email) trackUserLogin(user.uid, user.email);
   }, [user]);
+
+  useEffect(() => {
+    const handler = (e: Event) => {
+      const detail = (e as CustomEvent).detail;
+      if (detail.plugin === 'calculator') setShowCalculator(true);
+      if (detail.plugin === 'currency') setShowCurrency(true);
+    };
+    window.addEventListener('blackai:open-plugin', handler);
+    return () => window.removeEventListener('blackai:open-plugin', handler);
+  }, []);
 
   // Handle new chat from sidebar
   const handleNewChat = useCallback(() => {
@@ -190,6 +205,8 @@ export default function App() {
       <Route path="/utilities" element={<div className="flex-1 overflow-y-auto"><Utilities /></div>} />
       <Route path="/profile" element={<div className="flex-1 overflow-y-auto"><Profile user={user} /></div>} />
       <Route path="/language/:langId" element={<LanguagePage user={user} isAdmin={isAdmin} />} />
+      <Route path="/home" element={<HomePage user={user} isAdmin={isAdmin} onPluginOpen={(p) => { if (p === 'calculator') setShowCalculator(true); if (p === 'currency') setShowCurrency(true); }} />} />
+      <Route path="/bible" element={<NigerianBibleReader />} />
       {/* Admin login page - accessible to everyone */}
       <Route path="/admin/login" element={<AdminLogin onLoginSuccess={() => navigate('/admin')} />} />
     </>
@@ -213,6 +230,8 @@ export default function App() {
         <AnimatePresence>
           {showLibrary && <UserLibrary user={user} onClose={() => setShowLibrary(false)} />}
         </AnimatePresence>
+        <FloatingCalculator isOpen={showCalculator} onClose={() => setShowCalculator(false)} />
+        <CurrencyConverter isOpen={showCurrency} onClose={() => setShowCurrency(false)} />
       </div>
     );
   }
@@ -278,6 +297,8 @@ export default function App() {
           {showLibrary && <UserLibrary user={user} onClose={() => setShowLibrary(false)} />}
         </AnimatePresence>
       </div>
+      <FloatingCalculator isOpen={showCalculator} onClose={() => setShowCalculator(false)} />
+      <CurrencyConverter isOpen={showCurrency} onClose={() => setShowCurrency(false)} />
     </div>
   );
 }

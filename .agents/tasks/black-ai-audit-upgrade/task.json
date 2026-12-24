@@ -1,0 +1,7 @@
+{
+  "task_id": "task-black-ai-audit-upgrade",
+  "task_description": "Comprehensive audit and upgrade of BLACK AI commercial app: fix backend system prompts for specialist depth, currency search routing, language prompt quality, debug banner leak in production, stream.js fallback, vision error messages, and Edo language contradiction.",
+  "status": "pending",
+  "feature_order": ["FEAT-001", "FEAT-002", "FEAT-003"],
+  "blocked_reason": null
+}

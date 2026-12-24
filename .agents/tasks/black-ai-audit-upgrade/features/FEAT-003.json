@@ -1,0 +1,41 @@
+{
+  "id": "FEAT-003",
+  "type": "fix",
+  "description": "Security and UX cleanup: remove production debug banner and email leak from HomePage.tsx, improve VisionEngine error messages, and verify full build and deploy. Independent of FEAT-001 and FEAT-002 in terms of files touched (no overlapping files). Must be the last FEAT before the convergence review.",
+  "status": "pending",
+  "steps": [
+    "Step 1 — HomePage.tsx — Remove the console.log that leaks user email. Find line: `console.log('HomePage - User:', user?.email, 'isAdmin:', isAdmin);` and delete it entirely.",
+
+    "Step 2 — HomePage.tsx — Remove the fixed debug overlay div. Find the block that starts with `{user && (` and contains `<div className=\"fixed top-4 right-4 bg-black/80 border border-[#00ff88]/30 rounded-lg p-3 text-xs z-50\">` — delete the entire JSX expression including the closing `)}` that closes this conditional.",
+
+    "Step 3 — HomePage.tsx — Sanitize the non-admin user info block. Find: `<div className=\"px-8 py-4 bg-red-500/10 text-red-400 font-medium rounded-xl border border-red-500/30 text-sm\"> Admin access: {user.email} (not authorized)</div>`. Replace with: `<div className=\"px-8 py-4 bg-white/10 text-white/70 font-medium rounded-xl border border-white/10 text-sm\"> Contact the admin for dashboard access.</div>`. This removes the email display.",
+
+    "Step 4 — HomePage.tsx — Also remove or generalize the 'Need admin access?' yellow box that hardcodes the admin email `obosathompsons@gmail.com`. Find the motion.div containing 'Need admin access?' and change the content to: `<p className=\"font-bold mb-1\">Need admin access?</p><p>Contact the administrator to request dashboard access.</p>` — remove the email display entirely.",
+
+    "Step 5 — VisionEngine.tsx — Improve OCR error message. In the `analyze()` function catch block for OCR mode, replace: `onResult('OCR failed. Please try again or upload a clearer image with visible text.');` with: `onResult('❌ No text could be extracted. Tips: make sure the image has clear text, good lighting, and the text is not rotated sideways. Try holding the camera steady and moving closer to the text.');`",
+
+    "Step 6 — VisionEngine.tsx — Improve Vision error message. In the same catch block for vision mode (else branch), replace the `isLarge` check and the msg assignment with a clearer message: For large image error: `'This image is too large for analysis (max 20MB). Please use a smaller image or take a new photo at lower quality.'` For other errors: `'Image analysis is temporarily unavailable. Make sure you have a good internet connection and try again. For text extraction, switch to OCR mode.'`",
+
+    "Step 7 — Full build verification. Run `npm run build` and confirm it succeeds with no errors. Fix any TypeScript errors that appear in the build output before marking this FEAT complete."
+  ],
+  "acceptance_criteria": [
+    "HomePage.tsx contains no console.log statement referencing user.email",
+    "HomePage.tsx contains no fixed-position debug overlay div",
+    "HomePage.tsx does not display user.email in any visible element",
+    "HomePage.tsx does not display the hardcoded admin email obosathompsons@gmail.com",
+    "VisionEngine.tsx OCR error message includes practical tips about lighting and camera steadiness",
+    "VisionEngine.tsx Vision error message mentions the 20MB limit",
+    "npm run lint passes with 0 errors",
+    "npm run build succeeds with 0 errors"
+  ],
+  "verification": [
+    "npm run lint — must pass",
+    "npm run build — must succeed",
+    "Grep: grep -n 'user.email' src/components/HomePage.tsx — should return 0 matches",
+    "Grep: grep -n 'obosathompsons@gmail.com' src/components/HomePage.tsx — should return 0 matches",
+    "Grep: grep -n 'console.log' src/components/HomePage.tsx — should return 0 matches",
+    "After deploy: log in as any user and visit the homepage — no floating debug panel should appear in the top-right corner"
+  ],
+  "blocked_reason": null,
+  "findings": ""
+}
