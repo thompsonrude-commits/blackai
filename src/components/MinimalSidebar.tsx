@@ -76,10 +76,12 @@ export default function MinimalSidebar({
     };
   }, []);
 
-  // Auto-hide when chat becomes active
+  // Auto-hide when chat becomes active, re-expand when idle
   useEffect(() => {
     if (chatActive) {
       setIsOpen(false);
+    } else {
+      setIsOpen(true);
     }
   }, [chatActive]);
 
