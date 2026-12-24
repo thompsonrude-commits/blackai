@@ -1,0 +1,14 @@
+{
+  "verdict": "CHANGES_REQUESTED",
+  "findings": [
+    {
+      "id": "B1",
+      "file": "src/components/MinimalSidebar.tsx",
+      "lines": "80-84",
+      "description": "Sidebar does not re-expand on blackai:chat-idle. The chatActive effect only calls setIsOpen(false) when chatActive is true; it never calls setIsOpen(true) when chatActive becomes false. The task description explicitly requires listening for blackai:chat-idle to re-expand the sidebar.",
+      "consequence": "After the user first focuses the chat or sends a message, the sidebar collapses and never reopens via idle detection. The re-expand half of the auto-hide feature is missing.",
+      "correction": "In the chatActive useEffect, add the else branch: if (!chatActive) { setIsOpen(true); }"
+    }
+  ],
+  "reviewDoc": "d:\\DOWNLOAD\\africa language\\Edo Language Ai\\.agents\\tasks\\homepage-redesign\\review.md"
+}

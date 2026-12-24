@@ -511,7 +511,7 @@ function TypewriterBubble({ content, isNew, scrollRef }: { content: string; isNe
   });
   const text = isNew ? displayed : safeContent;
   return (
-    <div className="max-w-[85%] bg-[#1a1a1a] border border-[#00ff88]/30 px-4 py-3 rounded-2xl rounded-tl-sm shadow-[0_0_20px_rgba(0,255,136,0.1)] break-words overflow-visible">
+    <div className="max-w-[85%] break-words overflow-visible" style={{background:'#252538', boxShadow:'6px 6px 12px #151521, -6px -6px 12px #27273b', borderRadius:'18px 18px 18px 4px', padding:'14px 18px'}}>
       {isNew && displayed.length < safeContent.length && <TypingIndicator className="text-[#00ff88]" />}
       <div className="prose prose-invert prose-sm max-w-none text-gray-100 leading-[1.75]
         prose-p:mb-3 prose-p:mt-0 prose-p:text-gray-100
@@ -549,7 +549,7 @@ function StreamingBubble({
   });
 
   return (
-    <div className="max-w-[85%] bg-[#1a1a1a] border border-[#00ff88]/30 px-4 py-3 rounded-2xl rounded-tl-sm shadow-[0_0_20px_rgba(0,255,136,0.1)] break-words overflow-visible">
+    <div className="max-w-[85%] break-words overflow-visible" style={{background:'#252538', boxShadow:'6px 6px 12px #151521, -6px -6px 12px #27273b', borderRadius:'18px 18px 18px 4px', padding:'14px 18px'}}>
       {(isGenerating || !isComplete) && <TypingIndicator className="text-[#00ff88]" />}
       <div className="prose prose-invert prose-sm max-w-none text-gray-100 leading-[1.75]
         prose-p:mb-3 prose-p:mt-0 prose-p:text-gray-100
@@ -1812,7 +1812,7 @@ Use these meanings when the source contains these Edo phrases.`;
   };
 
   return (
-    <div ref={containerRef} className="relative flex flex-col h-[100dvh] max-h-[100dvh] bg-gradient-to-br from-[#000000] to-[#0d0d0d] text-white overflow-hidden touch-pan-y" style={{ WebkitOverflowScrolling: 'touch' }}>
+    <div ref={containerRef} className="relative flex flex-col h-[100dvh] max-h-[100dvh] text-white overflow-hidden touch-pan-y" style={{ background: '#1e1e2e', WebkitOverflowScrolling: 'touch' }}>
       
       {/* Login Banner for guest users */}
       {!user && showLoginBanner && (
@@ -1892,7 +1892,7 @@ Use these meanings when the source contains these Edo phrases.`;
         >
         {messages.length === 0 && !isStreaming && !isBusy ? (
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col items-center justify-center h-full text-center px-4 pb-32">
-            <div className="mb-8"><NineJALogo state={logoState} size={200} /></div>
+            <div className="mb-8 p-8 rounded-3xl" style={{background:'#1e1e2e', boxShadow:'8px 8px 16px #151521, -8px -8px 16px #27273b'}}><NineJALogo state={logoState} size={200} /></div>
             <h2 className="text-3xl font-normal text-white mb-2">
               {getLocalizedGreeting(user?.displayName || '', selectedLanguage || 'pcm')}
             </h2>
@@ -2000,7 +2000,7 @@ Use these meanings when the source contains these Edo phrases.`;
                       <ImageBubble url={imgUrl || ''} originalContent={msg.content} prompt={msg.imagePrompt || 'AI image'} imgType={msg.imgType === 'flag' ? 'flag' : 'ai'} label={msg.imgLabel || `🎨 ${msg.imagePrompt}`} onImageReady={updateMessageImage} msgIndex={idx} user={user} />
                     ) : (
                       <>
-                        {textContent && (msg.role === 'model' ? <TypewriterBubble content={textContent} isNew={!!msg.isNew} scrollRef={scrollRef} /> : <div className="max-w-[85%] bg-[#00ff88]/15 border border-[#00ff88]/25 px-4 py-3 rounded-2xl rounded-tr-sm text-white text-base leading-relaxed whitespace-pre-wrap">{msg.content}</div>)}
+                        {textContent && (msg.role === 'model' ? <TypewriterBubble content={textContent} isNew={!!msg.isNew} scrollRef={scrollRef} /> : <div className="max-w-[85%] text-white text-base leading-relaxed whitespace-pre-wrap" style={{background:'#1a1a2a', boxShadow:'inset 4px 4px 8px #151521, inset -4px -4px 8px #27273b', borderRadius:'18px 18px 4px 18px', padding:'14px 18px'}}>{msg.content}</div>)}
                         {spreadsheetData && <SpreadsheetViewer data={spreadsheetData} title={spreadsheetData.title} />}
                         {documentData && <DocumentViewer title={documentData.title} content={documentData.content} format={documentData.format as any} />}
                         {projectData && <ProjectViewer projectName={projectData.projectName} structure={projectData.structure} />}
@@ -2069,14 +2069,14 @@ Use these meanings when the source contains these Edo phrases.`;
         {/* ── Bouncing dots — shows AI is still typing below visible area ── */}
         {(isStreaming || isBusy) && (
           <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 pointer-events-none" id="typing-indicator-floating">
-            <div className="flex items-center gap-1.5 bg-[#0a0a0a]/90 border border-[#00ff88]/20 backdrop-blur-sm px-3 py-2 rounded-full shadow-lg">
+            <div className="flex items-center gap-1.5 bg-[#1e1e2e]/90 border border-[#00ff88]/20 backdrop-blur-sm px-3 py-2 rounded-full shadow-lg">
               <span className="text-[#666] text-xs">AI is typing</span>
               <div className="flex gap-1">
                 {[0, 1, 2].map(i => (
                   <span
                     key={i}
-                    className="w-1.5 h-1.5 bg-[#00ff88] rounded-full animate-bounce"
-                    style={{ animationDelay: `${i * 0.15}s`, animationDuration: '0.8s' }}
+                    className="w-1.5 h-1.5 rounded-full animate-bounce"
+                    style={{ background: '#00ff88', animationDelay: `${i * 0.15}s`, animationDuration: '0.8s' }}
                   />
                 ))}
               </div>
@@ -2089,7 +2089,7 @@ Use these meanings when the source contains these Edo phrases.`;
       <AnimatePresence>
         {isBusy && !isStreaming && (
           <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 6 }} className="flex justify-start pb-2 px-4">
-            <div className="max-w-[85%] bg-[#1a1a1a] border border-[#00ff88]/20 px-4 py-3 rounded-2xl rounded-tl-sm text-white text-base leading-relaxed whitespace-pre-wrap flex items-center gap-3">
+            <div className="max-w-[85%] flex items-center gap-3" style={{background:'#252538', boxShadow:'6px 6px 12px #151521, -6px -6px 12px #27273b', borderRadius:'18px 18px 18px 4px', padding:'14px 18px'}}>
               <TypingIndicator className="text-[#00ff88]" />
               <div className="flex-1">
                 <div className="text-sm text-[#00ff88] font-medium">BLACK AI Reasoning...</div>
@@ -2100,7 +2100,7 @@ Use these meanings when the source contains these Edo phrases.`;
       </AnimatePresence>
 
       {/* ── Input bar ────────────────────────────────────────────────────── */}
-      <div className="shrink-0 px-4 pb-5 pt-2 bg-[#050e05] relative z-20">
+      <div className="shrink-0 px-4 pb-5 pt-2 relative z-20" style={{background:'#1e1e2e'}}>
         <AnimatePresence>
           {pendingFiles.length > 0 && (
             <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} className="flex flex-wrap gap-1.5 mb-2">
@@ -2125,7 +2125,7 @@ Use these meanings when the source contains these Edo phrases.`;
           )}
         </AnimatePresence>
         {/* Pill bar - reduced size on mobile */}
-        <div className="flex items-end gap-1.5 sm:gap-2 bg-[#1a1a1a] border border-[#00ff88]/25 rounded-full px-2.5 sm:px-4 py-1.5 sm:py-2.5 focus-within:border-[#00ff88]/50 transition-colors">
+        <div className="flex items-end gap-1.5 sm:gap-2 rounded-full px-2.5 sm:px-4 py-1.5 sm:py-2.5 transition-colors" style={{background:'#1a1a2a', boxShadow:'inset 4px 4px 8px #151521, inset -4px -4px 8px #27273b', borderRadius:'14px', padding:'10px 14px'}}>
           <button type="button" onClick={() => setShowAttachMenu(v => !v)} className="shrink-0 p-1 sm:p-1.5 rounded-full text-[#00ff88]/50 hover:text-[#00ff88] transition-all"><Plus size={18} className="sm:w-5 sm:h-5" /></button>
           <button type="button" onClick={() => { setVisionMode('vision'); setShowVision(true); }} className="shrink-0 p-1.5 sm:p-2 rounded-full text-[#00ff88]/50 hover:text-[#00ff88] transition-all" title="Vision Camera"><Camera size={20} className="sm:w-[22px] sm:h-[22px]" /></button>
           <button type="button" onClick={() => { setVisionMode('ocr'); setShowVision(true); }} className="shrink-0 p-1.5 sm:p-2 rounded-full text-[#00ff88]/50 hover:text-[#00ff88] transition-all" title="OCR - Extract Text"><ScanText size={20} className="sm:w-[22px] sm:h-[22px]" /></button>
@@ -2140,7 +2140,7 @@ Use these meanings when the source contains these Edo phrases.`;
           {isBusy ? (
             <button type="button" onClick={handleStop} className="shrink-0 p-1.5 sm:p-2 bg-red-500/80 text-white rounded-full active:scale-95"><Square size={14} className="sm:w-4 sm:h-4" fill="white" /></button>
           ) : (
-            <button type="button" onClick={() => sendMessage(input)} disabled={!input.trim() && pendingFiles.length === 0} className="shrink-0 p-1.5 sm:p-2 bg-[#00ff88] text-black rounded-full hover:bg-[#00d470] transition-all disabled:opacity-30 active:scale-95"><Send size={14} className="sm:w-4 sm:h-4" /></button>
+            <button type="button" onClick={() => sendMessage(input)} disabled={!input.trim() && pendingFiles.length === 0} className="shrink-0 p-1.5 sm:p-2 rounded-full transition-all disabled:opacity-30 active:scale-95" style={{background:'#00ff88', color:'#000', boxShadow:'4px 4px 8px #151521, -4px -4px 8px #27273b', borderRadius:'10px'}}><Send size={14} className="sm:w-4 sm:h-4" /></button>
           )}
         </div>
       </div>

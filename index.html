@@ -65,12 +65,19 @@
     <link rel="preconnect" href="https://api.groq.com" />
     <link rel="preconnect" href="https://openrouter.ai" />
 
+    <!-- ── Space Grotesk font ─────────────────────────────────────────── -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
     <!-- NOTE: AdSense removed — placeholder ID ca-pub-0000000000000000 was causing CORS errors -->
     <!-- Add real AdSense ID here when ready: -->
     <!-- <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-YOUR-REAL-ID" crossorigin="anonymous"></script> -->
   </head>
   <body>
     <div id="root"></div>
+    <!-- Space Grotesk font applied to body -->
+    <style>body { font-family: 'Space Grotesk', system-ui, sans-serif; }</style>
     <!-- model-viewer loaded lazily to avoid blocking main thread -->
     <script>
       // ── Force clear ALL old service workers and caches ──────────────────
