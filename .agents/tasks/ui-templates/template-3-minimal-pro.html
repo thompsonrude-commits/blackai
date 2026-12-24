@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BLACK AI — Minimal Pro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:          #f8fafc;
+      --surface:     #ffffff;
+      --border:      #e2e8f0;
+      --ink:         #0f172a;
+      --ink-muted:   #64748b;
+      --ink-faint:   #94a3b8;
+      --blue:        #2563eb;
+      --blue-hover:  #1d4ed8;
+      --ai-bubble:   #f1f5f9;
+      --user-bubble: #0f172a;
+      --sidebar-w:   260px;
+      --radius:      12px;
+      --transition:  140ms ease;
+      --font:        'Inter', sans-serif;
+    }
+
+    html, body {
+      height: 100%;
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ─── Layout shell ──────────────────────────────────── */
+    .shell {
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* ─── Sidebar ───────────────────────────────────────── */
+    .sidebar {
+      width: var(--sidebar-w);
+      min-width: var(--sidebar-w);
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      transition: transform var(--transition), opacity var(--transition);
+      z-index: 200;
+    }
+
+    .sidebar-top {
+      padding: 20px 16px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .sidebar-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .sidebar-logo .badge {
+      background: var(--ink);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .04em;
+      padding: 3px 7px;
+      border-radius: 6px;
+    }
+
+    .sidebar-logo span {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .btn-new-chat {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 12px;
+      background: var(--blue);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-family: var(--font);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background var(--transition);
+    }
+
+    .btn-new-chat:hover { background: var(--blue-hover); }
+    .btn-new-chat i { font-size: 12px; }
+
+    .sidebar-section-label {
+      padding: 16px 16px 6px;
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: var(--ink-faint);
+    }
+
+    .history-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 0 8px;
+    }
+
+    .history-list::-webkit-scrollbar { width: 4px; }
+    .history-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+    .history-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background var(--transition);
+      color: var(--ink-muted);
+      font-size: 13px;
+      font-weight: 400;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      user-select: none;
+    }
+
+    .history-item i { font-size: 12px; flex-shrink: 0; color: var(--ink-faint); }
+
+    .history-item:hover { background: var(--bg); color: var(--ink); }
+    .history-item:hover i { color: var(--ink-muted); }
+
+    .history-item.active {
+      background: var(--bg);
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .history-item.active i { color: var(--blue); }
+
+    .history-item .item-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .sidebar-footer {
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .avatar-sm {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--ink);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .user-meta { line-height: 1.3; }
+    .user-meta .name { font-size: 13px; font-weight: 500; color: var(--ink); }
+    .user-meta .plan { font-size: 11px; color: var(--ink-faint); }
+
+    .settings-btn {
+      background: none;
+      border: none;
+      color: var(--ink-faint);
+      cursor: pointer;
+      padding: 6px;
+      border-radius: 6px;
+      transition: background var(--transition), color var(--transition);
+      font-size: 14px;
+    }
+
+    .settings-btn:hover { background: var(--bg); color: var(--ink-muted); }
+
+    /* ─── Main area ─────────────────────────────────────── */
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      background: var(--bg);
+    }
+
+    /* Header */
+    .header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .header-left { display: flex; align-items: center; gap: 12px; }
+
+    .hamburger {
+      display: none;
+      background: none;
+      border: none;
+      color: var(--ink-muted);
+      cursor: pointer;
+      padding: 6px;
+      border-radius: 6px;
+      font-size: 16px;
+      transition: background var(--transition), color var(--transition);
+    }
+
+    .hamburger:hover { background: var(--bg); color: var(--ink); }
+
+    .model-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .model-label .badge {
+      background: var(--ink);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .05em;
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+
+    .model-label .name {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+      letter-spacing: -.01em;
+    }
+
+    .model-label .dot {
+      color: var(--blue);
+      font-size: 18px;
+      line-height: 1;
+    }
+
+    .header-right { display: flex; align-items: center; gap: 8px; }
+
+    .header-action {
+      background: none;
+      border: none;
+      color: var(--ink-faint);
+      cursor: pointer;
+      padding: 7px 9px;
+      border-radius: 7px;
+      font-size: 14px;
+      transition: background var(--transition), color var(--transition);
+    }
+
+    .header-action:hover { background: var(--bg); color: var(--ink-muted); }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #22c55e;
+      margin-right: 4px;
+      display: inline-block;
+    }
+
+    .status-pill {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--ink-muted);
+    }
+
+    /* Chat feed */
+    .chat-feed {
+      flex: 1;
+      overflow-y: auto;
+      padding: 32px 0;
+    }
+
+    .chat-feed::-webkit-scrollbar { width: 5px; }
+    .chat-feed::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+    .chat-inner {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 0 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    /* Message rows */
+    .msg-row {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .msg-row.user { flex-direction: row-reverse; }
+
+    /* Avatars */
+    .msg-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .msg-avatar.ai-avatar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--blue);
+      font-size: 10px;
+      letter-spacing: .03em;
+    }
+
+    .msg-avatar.user-avatar {
+      background: var(--blue);
+      color: #fff;
+    }
+
+    /* Bubbles */
+    .bubble {
+      max-width: 78%;
+      padding: 12px 16px;
+      border-radius: var(--radius);
+      font-size: 14px;
+      line-height: 1.65;
+      position: relative;
+    }
+
+    .msg-row.ai .bubble {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      border-top-left-radius: 4px;
+      box-shadow: 0 1px 3px rgba(0,0,0,.04), 0 1px 2px rgba(0,0,0,.03);
+    }
+
+    .msg-row.user .bubble {
+      background: var(--user-bubble);
+      color: #fff;
+      border-top-right-radius: 4px;
+    }
+
+    .bubble p { margin: 0; }
+    .bubble p + p { margin-top: 10px; }
+
+    .bubble strong {
+      font-weight: 600;
+      display: block;
+      margin-top: 10px;
+      margin-bottom: 2px;
+    }
+
+    .bubble ul {
+      padding-left: 0;
+      list-style: none;
+      margin-top: 4px;
+    }
+
+    .bubble ul li {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+      padding: 2px 0;
+      font-size: 13.5px;
+    }
+
+    .bullet-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--blue);
+      margin-top: 7px;
+      flex-shrink: 0;
+    }
+
+    .msg-row.user .bubble ul li .bullet-dot { background: rgba(255,255,255,.5); }
+
+    .msg-time {
+      font-size: 10px;
+      color: var(--ink-faint);
+      margin-top: 5px;
+      padding: 0 4px;
+    }
+
+    .msg-row.user .msg-time { text-align: right; }
+
+    /* Typing indicator */
+    .typing-indicator {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 14px 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      border-top-left-radius: 4px;
+      box-shadow: 0 1px 3px rgba(0,0,0,.04);
+      width: fit-content;
+    }
+
+    .typing-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--ink-faint);
+      animation: typingPulse 1.3s ease-in-out infinite;
+    }
+
+    .typing-dot:nth-child(2) { animation-delay: .18s; }
+    .typing-dot:nth-child(3) { animation-delay: .36s; }
+
+    @keyframes typingPulse {
+      0%, 60%, 100% { opacity: .25; transform: scale(.9); }
+      30% { opacity: 1; transform: scale(1); }
+    }
+
+    /* ─── Input bar ─────────────────────────────────────── */
+    .input-bar {
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      padding: 16px 24px 20px;
+      flex-shrink: 0;
+    }
+
+    .input-wrap {
+      max-width: 720px;
+      margin: 0 auto;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      padding: 10px 12px 10px 16px;
+      transition: border-color var(--transition), box-shadow var(--transition);
+      box-shadow: 0 1px 4px rgba(0,0,0,.05);
+    }
+
+    .input-wrap:focus-within {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(37,99,235,.1);
+    }
+
+    #chat-input {
+      flex: 1;
+      border: none;
+      outline: none;
+      background: transparent;
+      font-family: var(--font);
+      font-size: 14px;
+      color: var(--ink);
+      resize: none;
+      max-height: 160px;
+      line-height: 1.6;
+      padding: 2px 0;
+    }
+
+    #chat-input::placeholder { color: var(--ink-faint); }
+
+    .input-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      background: none;
+      border: none;
+      color: var(--ink-faint);
+      cursor: pointer;
+      padding: 7px 8px;
+      border-radius: 7px;
+      font-size: 15px;
+      transition: background var(--transition), color var(--transition);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .icon-btn:hover { background: var(--bg); color: var(--ink-muted); }
+
+    .send-btn {
+      background: var(--blue);
+      color: #fff;
+      border: none;
+      cursor: pointer;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 14px;
+      transition: background var(--transition), transform var(--transition);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .send-btn:hover { background: var(--blue-hover); }
+    .send-btn:active { transform: scale(.96); }
+
+    .input-hint {
+      max-width: 720px;
+      margin: 8px auto 0;
+      font-size: 11px;
+      color: var(--ink-faint);
+      text-align: center;
+    }
+
+    /* ─── Overlay (mobile sidebar backdrop) ────────────── */
+    .overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15,23,42,.35);
+      z-index: 150;
+      backdrop-filter: blur(2px);
+    }
+
+    /* ─── Responsive ────────────────────────────────────── */
+    @media (max-width: 768px) {
+      .sidebar {
+        position: fixed;
+        inset: 0 auto 0 0;
+        transform: translateX(-100%);
+        opacity: 0;
+      }
+
+      .sidebar.open {
+        transform: translateX(0);
+        opacity: 1;
+      }
+
+      .overlay.show { display: block; }
+
+      .hamburger { display: flex; align-items: center; justify-content: center; }
+
+      .header { padding: 0 16px; }
+      .chat-inner { padding: 0 16px; }
+      .input-bar { padding: 12px 16px 16px; }
+
+      .bubble { max-width: 92%; }
+      .status-pill { display: none; }
+    }
+
+    @media (min-width: 769px) {
+      .hamburger { display: none; }
+    }
+
+    /* ─── Scroll-to-bottom helper ───────────────────────── */
+    .scroll-btn {
+      position: fixed;
+      bottom: 100px;
+      right: 32px;
+      width: 36px;
+      height: 36px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      box-shadow: 0 2px 8px rgba(0,0,0,.08);
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink-muted);
+      font-size: 14px;
+      transition: box-shadow var(--transition);
+      z-index: 100;
+    }
+
+    .scroll-btn:hover { box-shadow: 0 4px 12px rgba(0,0,0,.12); }
+    .scroll-btn.visible { display: flex; }
+  </style>
+</head>
+<body>
+
+<div class="overlay" id="overlay"></div>
+<button class="scroll-btn" id="scrollBtn" title="Scroll to bottom">
+  <i class="fa-solid fa-chevron-down"></i>
+</button>
+
+<div class="shell">
+
+  <!-- ════════════════ SIDEBAR ════════════════ -->
+  <aside class="sidebar" id="sidebar">
+
+    <div class="sidebar-top">
+      <div class="sidebar-logo">
+        <span class="badge">B·AI</span>
+        <span>BLACK AI</span>
+      </div>
+      <button class="btn-new-chat" id="newChatBtn">
+        <i class="fa-solid fa-plus"></i> New Chat
+      </button>
+    </div>
+
+    <div class="sidebar-section-label">Recent</div>
+
+    <nav class="history-list" id="historyList">
+      <div class="history-item active" data-id="1">
+        <i class="fa-regular fa-comment-dots"></i>
+        <span class="item-text">Food delivery app for Lagos</span>
+      </div>
+      <div class="history-item" data-id="2">
+        <i class="fa-regular fa-comment-dots"></i>
+        <span class="item-text">Edo language translation help</span>
+      </div>
+      <div class="history-item" data-id="3">
+        <i class="fa-regular fa-comment-dots"></i>
+        <span class="item-text">Marketing strategy Nigeria 2025</span>
+      </div>
+      <div class="history-item" data-id="4">
+        <i class="fa-regular fa-comment-dots"></i>
+        <span class="item-text">Build a fintech MVP roadmap</span>
+      </div>
+      <div class="history-item" data-id="5">
+        <i class="fa-regular fa-comment-dots"></i>
+        <span class="item-text">Investor pitch deck outline</span>
+      </div>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="user-info">
+        <div class="avatar-sm">JO</div>
+        <div class="user-meta">
+          <div class="name">John Osagie</div>
+          <div class="plan">Pro Plan</div>
+        </div>
+      </div>
+      <button class="settings-btn" title="Settings">
+        <i class="fa-solid fa-gear"></i>
+      </button>
+    </div>
+
+  </aside>
+
+  <!-- ════════════════ MAIN ════════════════ -->
+  <main class="main">
+
+    <!-- Header -->
+    <header class="header">
+      <div class="header-left">
+        <button class="hamburger" id="hamburger" aria-label="Toggle sidebar">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+        <div class="model-label">
+          <span class="badge">B·AI</span>
+          <span class="name">BLACK AI</span>
+          <span class="dot">·</span>
+        </div>
+      </div>
+      <div class="header-right">
+        <div class="status-pill">
+          <span class="status-dot"></span>
+          Online
+        </div>
+        <button class="header-action" title="Search conversations">
+          <i class="fa-solid fa-magnifying-glass"></i>
+        </button>
+        <button class="header-action" title="Share">
+          <i class="fa-solid fa-arrow-up-from-bracket"></i>
+        </button>
+        <button class="header-action" title="More options">
+          <i class="fa-solid fa-ellipsis"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Chat feed -->
+    <section class="chat-feed" id="chatFeed">
+      <div class="chat-inner" id="chatInner">
+
+        <!-- MSG 1: User -->
+        <div class="msg-row user">
+          <div class="msg-avatar user-avatar">JO</div>
+          <div>
+            <div class="bubble">
+              <p>how you dey? i need help with my business plan</p>
+            </div>
+            <div class="msg-time">9:14 AM</div>
+          </div>
+        </div>
+
+        <!-- MSG 2: AI -->
+        <div class="msg-row ai">
+          <div class="msg-avatar ai-avatar">B·AI</div>
+          <div>
+            <div class="bubble">
+              <p>I dey fine o! 🔥 Na business plan you wan build? Make I help you.</p>
+              <p>First, wetin kind of business be this — product or service? And which market you dey target — Nigeria, Africa, or global?</p>
+            </div>
+            <div class="msg-time">9:14 AM</div>
+          </div>
+        </div>
+
+        <!-- MSG 3: User -->
+        <div class="msg-row user">
+          <div class="msg-avatar user-avatar">JO</div>
+          <div>
+            <div class="bubble">
+              <p>na food delivery app for lagos</p>
+            </div>
+            <div class="msg-time">9:16 AM</div>
+          </div>
+        </div>
+
+        <!-- MSG 4: AI — typewriter target -->
+        <div class="msg-row ai" id="typewriter-row">
+          <div class="msg-avatar ai-avatar">B·AI</div>
+          <div>
+            <div class="bubble" id="typewriter-msg"></div>
+            <div class="msg-time" id="typewriter-time" style="opacity:0">9:17 AM</div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Input bar -->
+    <div class="input-bar">
+      <div class="input-wrap">
+        <textarea
+          id="chat-input"
+          rows="1"
+          placeholder="Message BLACK AI…"
+          aria-label="Chat input"
+        ></textarea>
+        <div class="input-actions">
+          <button class="icon-btn" title="Attach file">
+            <i class="fa-solid fa-paperclip"></i>
+          </button>
+          <button class="icon-btn" title="Voice input">
+            <i class="fa-solid fa-microphone"></i>
+          </button>
+          <button class="send-btn" id="sendBtn" title="Send (Enter)">
+            <i class="fa-solid fa-arrow-up"></i>
+          </button>
+        </div>
+      </div>
+      <p class="input-hint">BLACK AI can make mistakes. Verify important information.</p>
+    </div>
+
+  </main>
+</div>
+
+<script>
+  /* ── Utilities ──────────────────────────────────────── */
+  function getTime() {
+    const d = new Date();
+    let h = d.getHours(), m = d.getMinutes();
+    const ampm = h >= 12 ? 'PM' : 'AM';
+    h = h % 12 || 12;
+    return `${h}:${m.toString().padStart(2,'0')} ${ampm}`;
+  }
+
+  function scrollBottom(smooth) {
+    const feed = document.getElementById('chatFeed');
+    feed.scrollTo({ top: feed.scrollHeight, behavior: smooth ? 'smooth' : 'instant' });
+  }
+
+  /* ── Typewriter ─────────────────────────────────────── */
+  const typewriterTarget = document.getElementById('typewriter-msg');
+  const typewriterTime   = document.getElementById('typewriter-time');
+
+  const fullText = [
+    { type: 'p', text: 'Omo, food delivery for Lagos — that one dey sweet! 🍛 Here\'s wetin your business plan go need:' },
+    { type: 'h', text: 'Executive Summary' },
+    { type: 'p', text: 'Your app connects Lagos residents to local restaurants and home chefs for fast delivery within 30–45 minutes.' },
+    { type: 'h', text: 'Market Opportunity' },
+    { type: 'ul', items: [
+      'Lagos population: 15+ million people',
+      'Food delivery market growing 23% yearly in Nigeria',
+      'Main competitors: Chowdeck, Glovo, Jumia Food'
+    ]},
+    { type: 'h', text: 'Revenue Model' },
+    { type: 'ul', items: [
+      '15–20% commission per order',
+      '₦500–1,000 delivery fee from customers',
+      'Restaurant listing fee: ₦5,000/month'
+    ]},
+    { type: 'p', text: 'You wan make I write the full plan with financial projections?' }
+  ];
+
+  function buildHTML(nodes) {
+    let html = '';
+    for (const node of nodes) {
+      if (node.type === 'p') {
+        html += `<p>${node.text}</p>`;
+      } else if (node.type === 'h') {
+        html += `<strong>${node.text}</strong>`;
+      } else if (node.type === 'ul') {
+        html += '<ul>' + node.items.map(i =>
+          `<li><span class="bullet-dot"></span><span>${i}</span></li>`
+        ).join('') + '</ul>';
+      }
+    }
+    return html;
+  }
+
+  // Flatten full text into chars for typing
+  function flattenText(nodes) {
+    let out = '';
+    for (const node of nodes) {
+      if (node.type === 'p')       out += node.text + '\n\n';
+      else if (node.type === 'h')  out += '##' + node.text + '\n';
+      else if (node.type === 'ul') out += node.items.map(i => '•' + i).join('\n') + '\n\n';
+    }
+    return out.trim();
+  }
+
+  // Incrementally build structured HTML as chars arrive
+  function runTypewriter(speed) {
+    const flat = flattenText(fullText);
+    let idx = 0;
+
+    const interval = setInterval(() => {
+      idx++;
+      const partial = flat.slice(0, idx);
+      // Parse partial text back to simplified HTML
+      typewriterTarget.innerHTML = partialToHTML(partial);
+      scrollBottom(false);
+
+      if (idx >= flat.length) {
+        clearInterval(interval);
+        // Final clean render
+        typewriterTarget.innerHTML = buildHTML(fullText);
+        typewriterTime.style.opacity = '1';
+        scrollBottom(true);
+      }
+    }, speed);
+  }
+
+  function partialToHTML(text) {
+    // Convert flat text format back to HTML incrementally
+    const lines = text.split('\n');
+    let html = '';
+    let inUL = false;
+    let pBuf = '';
+
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
+      if (line.startsWith('##')) {
+        if (pBuf) { html += `<p>${pBuf}</p>`; pBuf = ''; }
+        if (inUL) { html += '</ul>'; inUL = false; }
+        html += `<strong>${line.slice(2)}</strong>`;
+      } else if (line.startsWith('•')) {
+        if (pBuf) { html += `<p>${pBuf}</p>`; pBuf = ''; }
+        if (!inUL) { html += '<ul>'; inUL = true; }
+        html += `<li><span class="bullet-dot"></span><span>${line.slice(1)}</span></li>`;
+      } else if (line === '') {
+        if (pBuf) { html += `<p>${pBuf}</p>`; pBuf = ''; }
+        if (inUL) { html += '</ul>'; inUL = false; }
+      } else {
+        if (inUL) { html += '</ul>'; inUL = false; }
+        pBuf += line;
+      }
+    }
+    if (pBuf) html += `<p>${pBuf}</p>`;
+    if (inUL) html += '</ul>';
+    return html;
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    scrollBottom(false);
+    setTimeout(() => runTypewriter(18), 400);
+  });
+
+  /* ── Sidebar toggle ─────────────────────────────────── */
+  const sidebar   = document.getElementById('sidebar');
+  const overlay   = document.getElementById('overlay');
+  const hamburger = document.getElementById('hamburger');
+
+  function openSidebar() {
+    sidebar.classList.add('open');
+    overlay.classList.add('show');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeSidebar() {
+    sidebar.classList.remove('open');
+    overlay.classList.remove('show');
+    document.body.style.overflow = '';
+  }
+
+  hamburger.addEventListener('click', () => {
+    sidebar.classList.contains('open') ? closeSidebar() : openSidebar();
+  });
+
+  overlay.addEventListener('click', closeSidebar);
+
+  /* ── History items ──────────────────────────────────── */
+  document.getElementById('historyList').addEventListener('click', e => {
+    const item = e.target.closest('.history-item');
+    if (!item) return;
+    document.querySelectorAll('.history-item').forEach(el => el.classList.remove('active'));
+    item.classList.add('active');
+    if (window.innerWidth <= 768) closeSidebar();
+  });
+
+  /* ── New Chat ───────────────────────────────────────── */
+  document.getElementById('newChatBtn').addEventListener('click', () => {
+    document.getElementById('chatInner').innerHTML = `
+      <div style="text-align:center;padding:60px 0;color:var(--ink-faint);">
+        <i class="fa-regular fa-comment-dots" style="font-size:36px;display:block;margin-bottom:12px;"></i>
+        <p style="font-size:14px;font-weight:500;">Start a new conversation</p>
+        <p style="font-size:12px;margin-top:4px;">Ask me anything in English, Pidgin, or Edo</p>
+      </div>`;
+    document.querySelectorAll('.history-item').forEach(el => el.classList.remove('active'));
+    if (window.innerWidth <= 768) closeSidebar();
+  });
+
+  /* ── Textarea auto-resize ───────────────────────────── */
+  const chatInput = document.getElementById('chat-input');
+
+  chatInput.addEventListener('input', () => {
+    chatInput.style.height = 'auto';
+    chatInput.style.height = Math.min(chatInput.scrollHeight, 160) + 'px';
+  });
+
+  /* ── Append message bubble ──────────────────────────── */
+  function appendBubble(html, role) {
+    const chatInner = document.getElementById('chatInner');
+    const row = document.createElement('div');
+    row.className = `msg-row ${role}`;
+
+    const avatarHTML = role === 'user'
+      ? `<div class="msg-avatar user-avatar">JO</div>`
+      : `<div class="msg-avatar ai-avatar">B·AI</div>`;
+
+    row.innerHTML = `
+      ${avatarHTML}
+      <div>
+        <div class="bubble">${html}</div>
+        <div class="msg-time">${getTime()}</div>
+      </div>`;
+
+    chatInner.appendChild(row);
+    scrollBottom(true);
+    return row;
+  }
+
+  function appendTypingIndicator() {
+    const chatInner = document.getElementById('chatInner');
+    const row = document.createElement('div');
+    row.className = 'msg-row ai';
+    row.id = 'typing-row';
+    row.innerHTML = `
+      <div class="msg-avatar ai-avatar">B·AI</div>
+      <div>
+        <div class="typing-indicator">
+          <div class="typing-dot"></div>
+          <div class="typing-dot"></div>
+          <div class="typing-dot"></div>
+        </div>
+      </div>`;
+    chatInner.appendChild(row);
+    scrollBottom(true);
+  }
+
+  function removeTypingIndicator() {
+    const el = document.getElementById('typing-row');
+    if (el) el.remove();
+  }
+
+  /* ── Send logic ─────────────────────────────────────── */
+  const fakeReplies = [
+    'Omo! I dey process that. Give me a moment... 🤔',
+    'Interesting question! Make I think about am... 🧠',
+    'I hear you o! That one dey make sense. 💡',
+    'Noted! Here na wetin I think...',
+    'Good one! Make I break am down for you. 📊'
+  ];
+
+  let isSending = false;
+
+  function sendMessage() {
+    if (isSending) return;
+    const text = chatInput.value.trim();
+    if (!text) return;
+
+    isSending = true;
+    chatInput.value = '';
+    chatInput.style.height = 'auto';
+
+    appendBubble(`<p>${escapeHTML(text)}</p>`, 'user');
+
+    setTimeout(() => {
+      appendTypingIndicator();
+      scrollBottom(true);
+
+      setTimeout(() => {
+        removeTypingIndicator();
+        const reply = fakeReplies[Math.floor(Math.random() * fakeReplies.length)];
+        appendBubble(`<p>${reply}</p>`, 'ai');
+        isSending = false;
+      }, 1200);
+    }, 1500);
+  }
+
+  function escapeHTML(str) {
+    return str
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#039;');
+  }
+
+  document.getElementById('sendBtn').addEventListener('click', sendMessage);
+
+  chatInput.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      sendMessage();
+    }
+  });
+
+  /* ── Scroll-to-bottom button ────────────────────────── */
+  const scrollBtn = document.getElementById('scrollBtn');
+  const chatFeed  = document.getElementById('chatFeed');
+
+  chatFeed.addEventListener('scroll', () => {
+    const distFromBottom = chatFeed.scrollHeight - chatFeed.scrollTop - chatFeed.clientHeight;
+    scrollBtn.classList.toggle('visible', distFromBottom > 120);
+  });
+
+  scrollBtn.addEventListener('click', () => scrollBottom(true));
+</script>
+</body>
+</html>
