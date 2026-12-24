@@ -177,7 +177,7 @@ export default function App() {
 
   // ── App layout (both authenticated and unauthenticated) ─────────────────
   const path = location.pathname;
-  const isHome = path === '/';
+  const isHome = path === '/' || path === '/home';
   const isChat = path === '/chat' || path === '/assistant';
   const isLanguages = path === '/languages';
   const isAfricanLanguages = path === '/african-languages';
@@ -195,7 +195,8 @@ export default function App() {
   const sharedRoutes = (
     <>
       <Route path="/login" element={<LoginPage onLoginSuccess={() => navigate('/')} />} />
-      <Route path="/" element={<GeneralAssistant user={user} isAdmin={isAdmin} currentSessionId={currentSessionId} onOpenLibrary={() => setShowLibrary(true)} />} />
+      <Route path="/" element={<HomePage user={user} isAdmin={isAdmin} onPluginOpen={(p) => { if (p === 'calculator') setShowCalculator(true); if (p === 'currency') setShowCurrency(true); }} />} />
+      <Route path="/home" element={<HomePage user={user} isAdmin={isAdmin} onPluginOpen={(p) => { if (p === 'calculator') setShowCalculator(true); if (p === 'currency') setShowCurrency(true); }} />} />
       <Route path="/chat" element={<GeneralAssistant user={user} isAdmin={isAdmin} currentSessionId={currentSessionId} onOpenLibrary={() => setShowLibrary(true)} />} />
       <Route path="/assistant" element={<GeneralAssistant user={user} isAdmin={isAdmin} currentSessionId={currentSessionId} onOpenLibrary={() => setShowLibrary(true)} />} />
       <Route path="/super" element={<SuperEcosystem user={user} isAdmin={isAdmin} onOpenLibrary={() => setShowLibrary(true)} />} />
@@ -205,7 +206,6 @@ export default function App() {
       <Route path="/utilities" element={<div className="flex-1 overflow-y-auto"><Utilities /></div>} />
       <Route path="/profile" element={<div className="flex-1 overflow-y-auto"><Profile user={user} /></div>} />
       <Route path="/language/:langId" element={<LanguagePage user={user} isAdmin={isAdmin} />} />
-      <Route path="/home" element={<HomePage user={user} isAdmin={isAdmin} onPluginOpen={(p) => { if (p === 'calculator') setShowCalculator(true); if (p === 'currency') setShowCurrency(true); }} />} />
       <Route path="/bible" element={<NigerianBibleReader />} />
       {/* Admin login page - accessible to everyone */}
       <Route path="/admin/login" element={<AdminLogin onLoginSuccess={() => navigate('/admin')} />} />
