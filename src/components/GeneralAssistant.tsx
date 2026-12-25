@@ -379,23 +379,21 @@ function extractImagePrompt(text: string): string {
 
   let clean = text;
 
-  // Remove only the trigger verb phrase at the START — preserve the rest exactly
+  // Remove ONLY the trigger phrase at the very start — preserve ALL descriptive detail
   clean = clean
-    // "generate image of X" → "X"
-    .replace(/^(?:please\s+)?(?:can\s+you\s+)?(?:i\s+wan\s+|i\s+want\s+(?:you\s+to\s+)?|abeg\s+)?(?:generate|create|make|draw|paint|produce|render|show\s+me|give\s+me)\s+(?:an?\s+)?(?:image|picture|photo|artwork|art|illustration|visual|poster|banner|flyer|logo|design|graphic)?\s*(?:of\s+|for\s+)?/i, '')
-    // "design a X" → "X" (only at start)
+    .replace(/^(?:please\s+)?(?:can\s+you\s+)?(?:i\s+wan\s+|i\s+want\s+(?:you\s+to\s+)?|abeg\s+)?(?:generate|create|make|draw|paint|produce|render|show\s+me|give\s+me)\s+(?:an?\s+)?(?:image|picture|photo|artwork|art|illustration|visual|poster|banner|flyer|logo|design|graphic)\s+(?:of\s+|for\s+|showing\s+|depicting\s+)?/i, '')
     .replace(/^(?:design|illustrate)\s+(?:an?\s+)?/i, '')
-    // "logo for X" / "logo of X" → keep as-is (already good)
     .trim();
 
-  // If cleaning made it empty or too short, use original minus just the verb
-  if (clean.length < 3) {
-    clean = text.replace(/^(?:generate|create|make|draw|paint|design|show|illustrate)\s+/i, '').trim();
+  // If the cleaning removed too much or left nothing, fall back to full text minus just the first verb
+  if (!clean || clean.length < 5) {
+    clean = text
+      .replace(/^(?:generate|create|make|draw|paint|design|show|illustrate|render|produce)\s+/i, '')
+      .trim();
   }
 
-  // Remove text overlay part from the visual prompt (keep it separate)
+  // Remove text overlay markers (keep visual description, strip overlay instruction)
   clean = clean.replace(/\s+(?:with\s+(?:the\s+)?(?:text|words?)|add\s+text|write|saying|that\s+says?)\s+["'"""''«»][^"'"""''«»]+["'"""''«»]/i, '').trim();
-  clean = clean.replace(/\s+["'"""''«»][^"'"""''«»]{2,80}["'"""''«»]/g, '').trim();
 
   return clean || text.trim();
 }
@@ -2151,7 +2149,7 @@ Use these meanings when the source contains these Edo phrases.`;
       </AnimatePresence>
 
       {/* ── Input bar ────────────────────────────────────────────────────── */}
-      <div className="shrink-0 px-4 pb-5 pt-2 relative z-20" style={{background:'#1e1e2e'}}>
+      <div className="shrink-0 px-2 sm:px-4 pb-5 pt-2 relative z-20" style={{background:'#1e1e2e'}}>
         <AnimatePresence>
           {pendingFiles.length > 0 && (
             <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} className="flex flex-wrap gap-1.5 mb-2">
@@ -2176,11 +2174,11 @@ Use these meanings when the source contains these Edo phrases.`;
           )}
         </AnimatePresence>
         {/* Pill bar - reduced size on mobile */}
-        <div className="flex items-end gap-1.5 sm:gap-2 rounded-full px-2.5 sm:px-4 py-1.5 sm:py-2.5 transition-colors" style={{background:'#1a1a2a', boxShadow:'inset 4px 4px 8px #151521, inset -4px -4px 8px #27273b', borderRadius:'14px', padding:'10px 14px'}}>
+        <div className="flex items-end gap-1.5 sm:gap-2 rounded-full px-2.5 sm:px-4 py-1.5 sm:py-2.5 transition-colors w-full" style={{background:'#1a1a2a', boxShadow:'inset 4px 4px 8px #151521, inset -4px -4px 8px #27273b', borderRadius:'14px', padding:'10px 14px'}}>
           <button type="button" onClick={() => setShowAttachMenu(v => !v)} className="shrink-0 p-1 sm:p-1.5 rounded-full text-[#00ff88]/50 hover:text-[#00ff88] transition-all"><Plus size={18} className="sm:w-5 sm:h-5" /></button>
-          <button type="button" onClick={() => { setVisionMode('vision'); setShowVision(true); }} className="shrink-0 p-1.5 sm:p-2 rounded-full text-[#00ff88]/50 hover:text-[#00ff88] transition-all" title="Vision Camera"><Camera size={20} className="sm:w-[22px] sm:h-[22px]" /></button>
-          <button type="button" onClick={() => { setVisionMode('ocr'); setShowVision(true); }} className="shrink-0 p-1.5 sm:p-2 rounded-full text-[#00ff88]/50 hover:text-[#00ff88] transition-all" title="OCR - Extract Text"><ScanText size={20} className="sm:w-[22px] sm:h-[22px]" /></button>
-          <textarea ref={inputRef} value={input} onChange={e => setInput(e.target.value)} onKeyDown={handleKeyDown} onFocus={() => window.dispatchEvent(new CustomEvent('blackai:chat-active'))} placeholder={placeholderText} rows={1} className="flex-1 bg-transparent outline-none text-sm sm:text-base placeholder-[#00ff88]/30 text-white resize-none max-h-20 sm:max-h-24 overflow-y-auto caret-[#00ff88]" />
+          <button type="button" onClick={() => { setVisionMode('vision'); setShowVision(true); }} className="shrink-0 hidden sm:flex p-1.5 sm:p-2 rounded-full text-[#00ff88]/50 hover:text-[#00ff88] transition-all" title="Vision Camera"><Camera size={20} className="sm:w-[22px] sm:h-[22px]" /></button>
+          <button type="button" onClick={() => { setVisionMode('ocr'); setShowVision(true); }} className="shrink-0 hidden sm:flex p-1.5 sm:p-2 rounded-full text-[#00ff88]/50 hover:text-[#00ff88] transition-all" title="OCR - Extract Text"><ScanText size={20} className="sm:w-[22px] sm:h-[22px]" /></button>
+          <textarea ref={inputRef} value={input} onChange={e => setInput(e.target.value)} onKeyDown={handleKeyDown} onFocus={() => window.dispatchEvent(new CustomEvent('blackai:chat-active'))} placeholder={placeholderText} rows={1} className="flex-1 bg-transparent outline-none text-sm sm:text-base placeholder-[#00ff88]/30 text-white resize-none min-h-[20px] max-h-20 sm:max-h-24 overflow-y-auto caret-[#00ff88]" />
           <div className="shrink-0"><VoiceAssistantDropdown onVoiceInput={(text) => sendMessage(text)} onSpeakerToggle={(enabled) => {
             setSpeakerEnabled(enabled);
             const nextMode: TeachingDeliveryMode = enabled ? 'audio_text' : 'text';
@@ -2195,6 +2193,9 @@ Use these meanings when the source contains these Edo phrases.`;
           )}
         </div>
       </div>
+      <p style={{textAlign:'center', fontSize:'10px', color:'rgba(255,255,255,0.3)', marginTop:4, paddingBottom:2}}>
+        © {new Date().getFullYear()} Oboxa Technologies Nigeria Limited
+      </p>
 
       {/* PWA Install Banner */}
       <PWAInstallBanner />

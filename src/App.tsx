@@ -236,7 +236,7 @@ export default function App() {
             </Routes>
           </div>
           <PlatformStatus showVisual={false} />
-          <Footer />
+          {!isChat && <Footer />}
           <AnimatePresence>
             {showLibrary && <UserLibrary user={user} onClose={() => setShowLibrary(false)} />}
           </AnimatePresence>
@@ -302,7 +302,7 @@ export default function App() {
         </Routes>
         </main>
         <PlatformStatus showVisual={false} />
-        <Footer />
+        {!isChat && <Footer />}
 
         <AnimatePresence>
           {showLibrary && <UserLibrary user={user} onClose={() => setShowLibrary(false)} />}
