@@ -177,8 +177,8 @@ export default function App() {
 
   // ── App layout (both authenticated and unauthenticated) ─────────────────
   const path = location.pathname;
-  const isHome = path === '/' || path === '/home';
-  const isChat = path === '/chat' || path === '/assistant';
+  const isHome = path === '/home';
+  const isChat = path === '/chat' || path === '/assistant' || path === '/';
   const isLanguages = path === '/languages';
   const isAfricanLanguages = path === '/african-languages';
   const isUtilities = path === '/utilities';
@@ -195,7 +195,7 @@ export default function App() {
   const sharedRoutes = (
     <>
       <Route path="/login" element={<LoginPage onLoginSuccess={() => navigate('/')} />} />
-      <Route path="/" element={<HomePage user={user} isAdmin={isAdmin} onPluginOpen={(p) => { if (p === 'calculator') setShowCalculator(true); if (p === 'currency') setShowCurrency(true); }} />} />
+      <Route path="/" element={<Navigate to="/chat" replace />} />
       <Route path="/home" element={<HomePage user={user} isAdmin={isAdmin} onPluginOpen={(p) => { if (p === 'calculator') setShowCalculator(true); if (p === 'currency') setShowCurrency(true); }} />} />
       <Route path="/chat" element={<GeneralAssistant user={user} isAdmin={isAdmin} currentSessionId={currentSessionId} onOpenLibrary={() => setShowLibrary(true)} />} />
       <Route path="/assistant" element={<GeneralAssistant user={user} isAdmin={isAdmin} currentSessionId={currentSessionId} onOpenLibrary={() => setShowLibrary(true)} />} />
@@ -353,15 +353,10 @@ function AdminSubpage({ children }: { children: React.ReactNode }) {
 
 function Footer() {
   return (
-    <footer className="border-t border-[#00ff88]/20 bg-black py-4 px-4 text-center">
-      <div className="flex items-center justify-center gap-2 text-sm">
-        <svg className="w-5 h-5 text-[#00ff88]" fill="currentColor" viewBox="0 0 20 20">
-          <path fillRule="evenodd" d="M2.166 4.999A11.954 11.954 0 0010 1.944 11.954 11.954 0 0017.834 5c.11.65.166 1.32.166 2.001 0 5.225-3.34 9.67-8 11.317C5.34 16.67 2 12.225 2 7c0-.682.057-1.35.166-2.001zm11.541 3.708a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-        </svg>
-        <p className="text-white/70 font-medium text-xs">
-          &copy; {new Date().getFullYear()} <span className="text-[#00ff88] font-bold">Oboxa Technologies Nigeria Limited</span>. All rights reserved.
-        </p>
-      </div>
+    <footer className="border-t border-[#00ff88]/20 bg-black py-3 px-4 text-center">
+      <p className="text-white/70 font-medium text-[11px] whitespace-nowrap overflow-hidden text-ellipsis">
+        &copy; {new Date().getFullYear()} <span className="text-[#00ff88] font-bold">Oboxa Technologies Nigeria Limited</span>. All rights reserved.
+      </p>
     </footer>
   );
 }
