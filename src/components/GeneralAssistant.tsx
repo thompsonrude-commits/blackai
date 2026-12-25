@@ -511,7 +511,7 @@ function TypewriterBubble({ content, isNew, scrollRef }: { content: string; isNe
   });
   const text = isNew ? displayed : safeContent;
   return (
-    <div className="max-w-[85%] break-words overflow-visible" style={{background:'#252538', boxShadow:'6px 6px 12px #151521, -6px -6px 12px #27273b', borderRadius:'18px 18px 18px 4px', padding:'14px 18px'}}>
+    <div className="break-words overflow-visible" style={{maxWidth: 680, padding:'4px 0'}}>
       {isNew && displayed.length < safeContent.length && <TypingIndicator className="text-[#00ff88]" />}
       <div className="prose prose-invert prose-sm max-w-none text-gray-100 leading-[1.75]
         prose-p:mb-3 prose-p:mt-0 prose-p:text-gray-100
@@ -549,7 +549,7 @@ function StreamingBubble({
   });
 
   return (
-    <div className="max-w-[85%] break-words overflow-visible" style={{background:'#252538', boxShadow:'6px 6px 12px #151521, -6px -6px 12px #27273b', borderRadius:'18px 18px 18px 4px', padding:'14px 18px'}}>
+    <div className="break-words overflow-visible" style={{maxWidth: 680, padding:'4px 0'}}>
       {(isGenerating || !isComplete) && <TypingIndicator className="text-[#00ff88]" />}
       <div className="prose prose-invert prose-sm max-w-none text-gray-100 leading-[1.75]
         prose-p:mb-3 prose-p:mt-0 prose-p:text-gray-100
@@ -1813,7 +1813,18 @@ Use these meanings when the source contains these Edo phrases.`;
 
   return (
     <div ref={containerRef} className="relative flex flex-col h-[100dvh] max-h-[100dvh] text-white overflow-hidden touch-pan-y" style={{ background: '#1e1e2e', WebkitOverflowScrolling: 'touch' }}>
-      
+
+      {/* ── Top conversation bar ── */}
+      <div style={{height:48, flexShrink:0, display:'flex', alignItems:'center', justifyContent:'space-between', padding:'0 16px', background:'#1e1e2e', borderBottom:'1px solid rgba(255,255,255,0.06)', zIndex:30}}>
+        <div style={{flex:1}} />
+        <span style={{fontSize:14, fontWeight:500, color:'#aaa'}}>BLACK AI</span>
+        <div style={{flex:1, display:'flex', justifyContent:'flex-end', gap:8}}>
+          <button title="Share" style={{background:'transparent', border:'none', color:'#666', cursor:'pointer', fontSize:16, padding:'4px 6px', borderRadius:6}}>↗</button>
+          <button title="Export" style={{background:'transparent', border:'none', color:'#666', cursor:'pointer', fontSize:16, padding:'4px 6px', borderRadius:6}}>⬇</button>
+          <button title="More" style={{background:'transparent', border:'none', color:'#666', cursor:'pointer', fontSize:18, padding:'4px 6px', borderRadius:6}}>⋯</button>
+        </div>
+      </div>
+
       {/* Login Banner for guest users */}
       {!user && showLoginBanner && (
         <LoginBanner 
@@ -1896,6 +1907,24 @@ Use these meanings when the source contains these Edo phrases.`;
             <h2 className="text-3xl font-normal text-white mb-2">
               {getLocalizedGreeting(user?.displayName || '', selectedLanguage || 'pcm')}
             </h2>
+            <div style={{display:'grid', gridTemplateColumns:'1fr 1fr', gap:10, marginTop:24, maxWidth:420}}>
+              {[
+                { emoji:'✍️', label:'Write something' },
+                { emoji:'🔍', label:'Search the web' },
+                { emoji:'💡', label:'Get advice' },
+                { emoji:'📖', label:'Translate language' },
+              ].map(chip => (
+                <button
+                  key={chip.label}
+                  onClick={() => setInput(chip.emoji + ' ' + chip.label)}
+                  style={{display:'flex', alignItems:'center', gap:8, padding:'10px 14px', background:'transparent', border:'1px solid rgba(255,255,255,0.15)', borderRadius:20, color:'#aaa', fontSize:13, cursor:'pointer', transition:'background 0.15s'}}
+                  onMouseEnter={e => (e.currentTarget.style.background='rgba(255,255,255,0.08)')}
+                  onMouseLeave={e => (e.currentTarget.style.background='transparent')}
+                >
+                  <span>{chip.emoji}</span><span>{chip.label}</span>
+                </button>
+              ))}
+            </div>
           </motion.div>
         ) : (
           <div className="space-y-4 pb-4 md:pb-20">
@@ -2013,6 +2042,28 @@ Use these meanings when the source contains these Edo phrases.`;
                           />
                         ))}
                       </>
+                    )}
+                    {msg.role === 'model' && !isImg && (
+                      <div style={{display:'flex', gap:4, marginTop:4, marginLeft:2}}>
+                        {[
+                          { icon:'👍', title:'Helpful', onClick: undefined },
+                          { icon:'👎', title:'Not helpful', onClick: undefined },
+                          { icon:'🔄', title:'Regenerate', onClick: () => {} },
+                          { icon:'↗', title:'Share', onClick: undefined },
+                          { icon:'⋯', title:'More', onClick: undefined },
+                        ].map(btn => (
+                          <button
+                            key={btn.title}
+                            title={btn.title}
+                            onClick={btn.onClick}
+                            style={{width:28, height:28, display:'flex', alignItems:'center', justifyContent:'center', background:'transparent', border:'none', borderRadius:6, color:'#555', cursor:'pointer', fontSize:14, transition:'background 0.15s, color 0.15s'}}
+                            onMouseEnter={e => { e.currentTarget.style.background='rgba(255,255,255,0.08)'; e.currentTarget.style.color='#aaa'; }}
+                            onMouseLeave={e => { e.currentTarget.style.background='transparent'; e.currentTarget.style.color='#555'; }}
+                          >
+                            {btn.icon}
+                          </button>
+                        ))}
+                      </div>
                     )}
                   </motion.div>
                   
@@ -2140,7 +2191,7 @@ Use these meanings when the source contains these Edo phrases.`;
           {isBusy ? (
             <button type="button" onClick={handleStop} className="shrink-0 p-1.5 sm:p-2 bg-red-500/80 text-white rounded-full active:scale-95"><Square size={14} className="sm:w-4 sm:h-4" fill="white" /></button>
           ) : (
-            <button type="button" onClick={() => sendMessage(input)} disabled={!input.trim() && pendingFiles.length === 0} className="shrink-0 p-1.5 sm:p-2 rounded-full transition-all disabled:opacity-30 active:scale-95" style={{background:'#00ff88', color:'#000', boxShadow:'4px 4px 8px #151521, -4px -4px 8px #27273b', borderRadius:'10px'}}><Send size={14} className="sm:w-4 sm:h-4" /></button>
+            <button type="button" onClick={() => sendMessage(input)} disabled={!input.trim() && pendingFiles.length === 0} className="shrink-0 p-1.5 sm:p-2 rounded-full transition-all disabled:opacity-30 active:scale-95" style={{background:(input.trim() || pendingFiles.length > 0) ? '#00ff88' : '#333', color:(input.trim() || pendingFiles.length > 0) ? '#000' : '#666', boxShadow:'4px 4px 8px #151521, -4px -4px 8px #27273b', borderRadius:'10px'}}><Send size={14} className="sm:w-4 sm:h-4" /></button>
           )}
         </div>
       </div>

@@ -1,6 +1,6 @@
 /**
  * MinimalSidebar — ChatGPT-style collapsible sidebar
- * 
+ *
  * Features:
  * - Collapsible (toggle button)
  * - Chat history with titles
@@ -12,14 +12,11 @@
 
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { 
-  Plus, 
-  MessageSquare, 
-  ChevronLeft, 
-  ChevronRight,
-  Trash2,
+import {
+  ChevronLeft,
+  Search,
   Menu,
-  X
+  Trash2,
 } from 'lucide-react';
 import { User as FirebaseUser } from 'firebase/auth';
 import { getUserSessions, deleteSession } from '../lib/sessionManager';
@@ -32,6 +29,7 @@ interface MinimalSidebarProps {
   currentSessionId?: string;
   onNewChat: () => void;
   onSelectSession?: (sessionId: string) => void;
+  onOpenLibrary?: () => void;
   className?: string;
 }
 
@@ -40,6 +38,7 @@ export default function MinimalSidebar({
   currentSessionId,
   onNewChat,
   onSelectSession,
+  onOpenLibrary,
   className = '',
 }: MinimalSidebarProps) {
   const [isOpen, setIsOpen] = useState(true);
@@ -48,6 +47,9 @@ export default function MinimalSidebar({
   const [isMobile, setIsMobile] = useState(false);
   const [showAccount, setShowAccount] = useState(false);
   const [chatActive, setChatActive] = useState(false);
+  const [showMore, setShowMore] = useState(false);
+  const [hoveredItem, setHoveredItem] = useState<string | null>(null);
+  const [hoveredSession, setHoveredSession] = useState<string | null>(null);
   const navigate = useNavigate();
 
   // Detect mobile
@@ -55,10 +57,10 @@ export default function MinimalSidebar({
     const checkMobile = () => {
       setIsMobile(window.innerWidth < 768);
       if (window.innerWidth < 768) {
-        setIsOpen(false); // Closed by default on mobile
+        setIsOpen(false);
       }
     };
-    
+
     checkMobile();
     window.addEventListener('resize', checkMobile);
     return () => window.removeEventListener('resize', checkMobile);
@@ -92,32 +94,36 @@ export default function MinimalSidebar({
       setLoading(false);
       return;
     }
-
     loadSessions();
   }, [user]);
 
   const loadSessions = async () => {
     if (!user) return;
-    
+
     setLoading(true);
     try {
-      const userSessions = getUserSessions(user.uid).slice(-20).reverse().map((session) => ({
-        id: session.id,
-        title: session.title,
-        lastMessage: session.messages[session.messages.length - 1]?.content || '',
-        timestamp: session.updatedAt,
-        messageCount: session.messages.length,
-      })); // Last 20 sessions
-      setSessions(userSessions);
-      const remoteSessions = await loadAccountChatSessions(user.uid);
-      if (remoteSessions.length > 0) {
-        setSessions(remoteSessions.slice(0, 20).map((session) => ({
+      const userSessions = getUserSessions(user.uid)
+        .slice(-20)
+        .reverse()
+        .map((session) => ({
           id: session.id,
           title: session.title,
           lastMessage: session.messages[session.messages.length - 1]?.content || '',
           timestamp: session.updatedAt,
           messageCount: session.messages.length,
-        })));
+        }));
+      setSessions(userSessions);
+      const remoteSessions = await loadAccountChatSessions(user.uid);
+      if (remoteSessions.length > 0) {
+        setSessions(
+          remoteSessions.slice(0, 20).map((session) => ({
+            id: session.id,
+            title: session.title,
+            lastMessage: session.messages[session.messages.length - 1]?.content || '',
+            timestamp: session.updatedAt,
+            messageCount: session.messages.length,
+          }))
+        );
       }
     } catch (error) {
       console.error('Failed to load sessions:', error);
@@ -129,10 +135,9 @@ export default function MinimalSidebar({
 
   const handleDeleteSession = async (sessionId: string, e: React.MouseEvent) => {
     e.stopPropagation();
-    
     try {
-      deleteSession(user.uid, sessionId);
-      setSessions(prev => prev.filter(s => s.id !== sessionId));
+      deleteSession(user!.uid, sessionId);
+      setSessions((prev) => prev.filter((s) => s.id !== sessionId));
     } catch (error) {
       console.error('Failed to delete session:', error);
     }
@@ -140,19 +145,14 @@ export default function MinimalSidebar({
 
   const handleNewChat = () => {
     onNewChat();
-    if (isMobile) {
-      setIsOpen(false); // Auto-close on mobile after action
-    }
+    if (isMobile) setIsOpen(false);
   };
 
   const handleSelectSession = (sessionId: string) => {
     onSelectSession?.(sessionId);
-    if (isMobile) {
-      setIsOpen(false); // Auto-close on mobile after action
-    }
+    if (isMobile) setIsOpen(false);
   };
 
-  // Format timestamp to relative time
   const formatTimestamp = (timestamp: number): string => {
     const now = Date.now();
     const diff = now - timestamp;
@@ -167,10 +167,33 @@ export default function MinimalSidebar({
     return new Date(timestamp).toLocaleDateString();
   };
 
-  // Truncate title
   const truncateTitle = (title: string, maxLength = 35): string => {
     if (title.length <= maxLength) return title;
     return title.substring(0, maxLength) + '...';
+  };
+
+  const sectionLabel: React.CSSProperties = {
+    color: '#666666',
+    fontSize: 11,
+    textTransform: 'uppercase',
+    letterSpacing: '0.08em',
+    padding: '8px 16px 4px',
+    display: 'block',
+  };
+
+  const menuItemBase: React.CSSProperties = {
+    width: '100%',
+    display: 'flex',
+    alignItems: 'center',
+    gap: 12,
+    padding: '8px 16px',
+    background: 'transparent',
+    border: 'none',
+    color: '#aaa',
+    fontSize: 14,
+    cursor: 'pointer',
+    textAlign: 'left',
+    borderLeft: '2px solid transparent',
   };
 
   return (
@@ -188,171 +211,465 @@ export default function MinimalSidebar({
         )}
       </AnimatePresence>
 
-      {/* Toggle button */}
-      <button
-        onClick={() => setIsOpen(!isOpen)}
-        className={`fixed ${
-          isOpen ? 'left-[260px]' : 'left-4'
-        } top-4 z-50 p-2 rounded-lg bg-[#111111] border border-[#00ff88]/20 text-[#00ff88] hover:bg-[#00ff88]/10 transition-all shadow-lg shadow-black/30 md:left-4 md:${isOpen ? 'md:left-[260px]' : ''}`}
-        aria-label={isOpen ? 'Close sidebar' : 'Open sidebar'}
-      >
-        {isOpen ? <ChevronLeft size={20} /> : <Menu size={20} />}
-      </button>
+      {/* Floating hamburger — only when sidebar is closed */}
+      {!isOpen && (
+        <button
+          onClick={() => setIsOpen(true)}
+          style={{
+            position: 'fixed',
+            left: 16,
+            top: 16,
+            zIndex: 50,
+            padding: 8,
+            background: '#111',
+            border: '1px solid rgba(0,255,136,0.2)',
+            borderRadius: 8,
+            color: '#00ff88',
+            cursor: 'pointer',
+          }}
+          aria-label="Open sidebar"
+        >
+          ☰
+        </button>
+      )}
 
       {/* Sidebar */}
-      <AnimatePresence>
-        {isOpen && (
-          <motion.aside
-            initial={{ x: -280 }}
-            animate={{ x: 0 }}
-            exit={{ x: -280 }}
-            transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-            className={`fixed left-0 top-0 h-full w-[260px] bg-[#0b0b0b] border-r border-[#00ff88]/20 flex flex-col z-40 ${className}`}
+      {isOpen && (
+        <aside
+          className={className}
+          style={{
+            position: 'fixed',
+            left: 0,
+            top: 0,
+            height: '100vh',
+            width: 260,
+            background: '#0d0d0d',
+            borderRight: '1px solid rgba(255,255,255,0.08)',
+            display: 'flex',
+            flexDirection: 'column',
+            zIndex: 40,
+            overflowY: 'auto',
+          }}
+        >
+          {/* ── HEADER ── */}
+          <div
+            style={{
+              padding: '12px 16px',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              flexShrink: 0,
+            }}
           >
-            {/* Header */}
-            <div className="p-4 border-b border-[#00ff88]/10">
+            <span style={{ fontWeight: 700, fontSize: 16, color: '#fff' }}>BLACK AI</span>
+            <div style={{ display: 'flex', gap: 4 }}>
               <button
-                onClick={handleNewChat}
-                className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-[#00ff88] text-black rounded-lg hover:bg-[#61ffb1] transition-colors font-bold text-sm"
+                title="Search"
+                style={{
+                  width: 32,
+                  height: 32,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  background: hoveredItem === 'search' ? 'rgba(255,255,255,0.08)' : 'transparent',
+                  border: 'none',
+                  borderRadius: 6,
+                  color: '#aaa',
+                  cursor: 'pointer',
+                  transition: 'background 0.15s',
+                }}
+                onMouseEnter={() => setHoveredItem('search')}
+                onMouseLeave={() => setHoveredItem(null)}
               >
-                <Plus size={18} />
-                New Chat
+                <Search size={16} />
+              </button>
+              <button
+                onClick={() => setIsOpen(false)}
+                title="Collapse sidebar"
+                style={{
+                  width: 32,
+                  height: 32,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  background: hoveredItem === 'collapse' ? 'rgba(255,255,255,0.08)' : 'transparent',
+                  border: 'none',
+                  borderRadius: 6,
+                  color: '#aaa',
+                  cursor: 'pointer',
+                  transition: 'background 0.15s',
+                }}
+                onMouseEnter={() => setHoveredItem('collapse')}
+                onMouseLeave={() => setHoveredItem(null)}
+                aria-label="Collapse sidebar"
+              >
+                <ChevronLeft size={16} />
               </button>
             </div>
+          </div>
 
-            {/* Chat history */}
-            <div className="flex-1 overflow-y-auto p-2">
-              {/* LANGUAGES section */}
-              <div className="mb-3">
-                <p className="text-[10px] font-bold text-[#00ff88]/50 uppercase tracking-widest px-2 mb-2">Languages</p>
-                <div className="space-y-1">
-                  {[
-                    { label: 'Edo', flag: '🇳🇬', path: '/language/edo' },
-                    { label: 'Igbo', flag: '🇳🇬', path: '/language/igbo' },
-                    { label: 'Hausa', flag: '🇳🇬', path: '/language/hausa' },
-                    { label: 'Yoruba', flag: '🇳🇬', path: '/language/yoruba' },
-                  ].map(lang => (
-                    <button
-                      key={lang.path}
-                      onClick={() => navigate(lang.path)}
-                      className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-white/70 hover:bg-[#00ff88]/10 hover:text-[#00ff88] transition-all text-left"
-                    >
-                      <span>{lang.flag}</span>
-                      <span>{lang.label}</span>
-                    </button>
-                  ))}
-                </div>
-              </div>
+          {/* ── MENU ITEMS ── */}
+          <div style={{ flexShrink: 0 }}>
+            {[
+              { id: 'new-chat', icon: '✏️', label: 'New chat', action: handleNewChat },
+              { id: 'images', icon: '🖼️', label: 'Images', action: () => navigate('/chat') },
+              {
+                id: 'library',
+                icon: '📚',
+                label: 'Library',
+                action: () => (onOpenLibrary ? onOpenLibrary() : navigate('/utilities')),
+              },
+              { id: 'plugins', icon: '🔌', label: 'Plugins', action: () => navigate('/utilities') },
+              {
+                id: 'more',
+                icon: '➕',
+                label: 'More',
+                action: () => setShowMore((v) => !v),
+              },
+            ].map((item) => (
+              <button
+                key={item.id}
+                onClick={item.action}
+                style={{
+                  ...menuItemBase,
+                  background:
+                    hoveredItem === item.id
+                      ? 'rgba(255,255,255,0.06)'
+                      : 'transparent',
+                  borderLeft: '2px solid transparent',
+                }}
+                onMouseEnter={() => setHoveredItem(item.id)}
+                onMouseLeave={() => setHoveredItem(null)}
+              >
+                <span>{item.icon}</span>
+                <span>{item.label}</span>
+              </button>
+            ))}
 
-              {/* PLUGINS section */}
-              <div className="mb-3">
-                <p className="text-[10px] font-bold text-[#00ff88]/50 uppercase tracking-widest px-2 mb-2">Plugins</p>
-                <div className="grid grid-cols-4 gap-1 px-1">
-                  {[
-                    { icon: '📐', label: 'Calculator', action: () => window.dispatchEvent(new CustomEvent('blackai:open-plugin', { detail: { plugin: 'calculator' } })) },
-                    { icon: '💱', label: 'Currency', action: () => window.dispatchEvent(new CustomEvent('blackai:open-plugin', { detail: { plugin: 'currency' } })) },
-                    { icon: '📖', label: 'Bible', action: () => navigate('/bible') },
-                    { icon: '🗺️', label: 'Map', action: () => navigate('/chat') },
-                  ].map(plugin => (
-                    <button
-                      key={plugin.label}
-                      onClick={plugin.action}
-                      title={plugin.label}
-                      className="flex flex-col items-center gap-1 p-2 rounded-lg hover:bg-[#00ff88]/10 transition-all"
-                    >
-                      <span className="text-xl">{plugin.icon}</span>
-                      <span className="text-[9px] text-white/50">{plugin.label}</span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="border-t border-[#00ff88]/10 mb-2" />
-              {loading ? (
-                <div className="flex items-center justify-center py-8">
-                  <div className="w-6 h-6 border-2 border-[#00ff88] border-t-transparent rounded-full animate-spin" />
-                </div>
-              ) : sessions.length === 0 ? (
-                <div className="text-center py-8 px-4">
-                  <MessageSquare size={40} className="mx-auto text-[#00ff88]/30 mb-3" />
-                  <p className="text-sm text-white/60">No chat history yet</p>
-                  <p className="text-xs text-white/40 mt-1">Start a conversation!</p>
-                </div>
-              ) : (
-                <div className="space-y-1">
-                  {sessions.map((session) => (
-                    <motion.button
-                      key={session.id}
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      className={`w-full text-left px-3 py-2.5 rounded-lg transition-all group relative ${
-                        currentSessionId === session.id
-                          ? 'bg-[#00ff88]/15 text-[#00ff88]'
-                          : 'hover:bg-white/5 text-white/70'
-                      }`}
-                      onClick={() => handleSelectSession(session.id)}
-                    >
-                      <div className="flex items-start gap-2">
-                        <MessageSquare 
-                          size={16} 
-                          className="mt-0.5 flex-shrink-0" 
-                        />
-                        <div className="flex-1 min-w-0">
-                          <p className="text-sm font-medium truncate">
-                            {truncateTitle(session.title)}
-                          </p>
-                          <p className="text-xs opacity-60 truncate mt-0.5">
-                            {session.lastMessage}
-                          </p>
-                          <p className="text-[10px] opacity-40 mt-1">
-                            {formatTimestamp(session.timestamp)} · {session.messageCount} msgs
-                          </p>
-                        </div>
-                        <button
-                          onClick={(e) => handleDeleteSession(session.id, e)}
-                          className="opacity-0 group-hover:opacity-100 p-1 hover:bg-red-500/10 hover:text-red-500 rounded transition-all"
-                          aria-label="Delete chat"
-                        >
-                          <Trash2 size={14} />
-                        </button>
-                      </div>
-                    </motion.button>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            {/* Footer */}
-            {user && (
-              <div className="p-4 border-t border-[#00ff88]/10">
-                <button onClick={() => setShowAccount(value => !value)} className="w-full flex items-center gap-3 text-left">
-                  <div className="w-8 h-8 rounded-full bg-[#00ff88]/10 flex items-center justify-center text-[#00ff88] font-semibold text-sm">
-                    {user.email?.[0].toUpperCase() || 'U'}
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-xs font-medium text-white truncate">
-                      {user.email || 'User'}
-                    </p>
-                    <p className="text-[10px] text-white/50">
-                      {sessions.length} conversations
-                    </p>
-                  </div>
+            {showMore && (
+              <div style={{ paddingLeft: 16 }}>
+                <button
+                  onClick={() => navigate('/bible')}
+                  style={{
+                    ...menuItemBase,
+                    color: '#888',
+                    fontSize: 13,
+                    background: hoveredItem === 'bible' ? 'rgba(255,255,255,0.06)' : 'transparent',
+                  }}
+                  onMouseEnter={() => setHoveredItem('bible')}
+                  onMouseLeave={() => setHoveredItem(null)}
+                >
+                  <span>📖</span><span>Bible</span>
                 </button>
-                  {showAccount && (
-                    <div className="mt-3 space-y-1 rounded-lg border border-[#00ff88]/15 bg-white/5 p-2">
-                      <button onClick={() => navigate('/profile')} className="w-full rounded px-2 py-1.5 text-left text-xs text-white/80 hover:bg-[#00ff88]/10">Account</button>
-                      <button onClick={() => navigate('/utilities')} className="w-full rounded px-2 py-1.5 text-left text-xs text-white/80 hover:bg-[#00ff88]/10">Settings</button>
-                      <button onClick={() => signOut()} className="w-full rounded px-2 py-1.5 text-left text-xs text-red-600 hover:bg-red-50">Log out</button>
-                    </div>
-                  )}
+                <button
+                  onClick={() => navigate('/profile')}
+                  style={{
+                    ...menuItemBase,
+                    color: '#888',
+                    fontSize: 13,
+                    background: hoveredItem === 'profile' ? 'rgba(255,255,255,0.06)' : 'transparent',
+                  }}
+                  onMouseEnter={() => setHoveredItem('profile')}
+                  onMouseLeave={() => setHoveredItem(null)}
+                >
+                  <span>👤</span><span>Profile</span>
+                </button>
               </div>
             )}
-          </motion.aside>
-        )}
-      </AnimatePresence>
+          </div>
+
+          {/* ── LANGUAGES ── */}
+          <div style={{ flexShrink: 0, marginTop: 8 }}>
+            <span style={sectionLabel}>Languages</span>
+            {[
+              { label: 'Edo', flag: '🇳🇬', path: '/language/edo' },
+              { label: 'Igbo', flag: '🇳🇬', path: '/language/igbo' },
+              { label: 'Hausa', flag: '🇳🇬', path: '/language/hausa' },
+              { label: 'Yoruba', flag: '🇳🇬', path: '/language/yoruba' },
+            ].map((lang) => (
+              <button
+                key={lang.path}
+                onClick={() => navigate(lang.path)}
+                style={{
+                  ...menuItemBase,
+                  background:
+                    hoveredItem === lang.path ? 'rgba(255,255,255,0.06)' : 'transparent',
+                }}
+                onMouseEnter={() => setHoveredItem(lang.path)}
+                onMouseLeave={() => setHoveredItem(null)}
+              >
+                <span>{lang.flag}</span>
+                <span>{lang.label}</span>
+              </button>
+            ))}
+          </div>
+
+          {/* ── PINNED ── */}
+          <div style={{ flexShrink: 0, marginTop: 8 }}>
+            <span style={sectionLabel}>Pinned</span>
+            <p style={{ padding: '4px 16px', fontSize: 12, color: '#555' }}>No pinned chats</p>
+          </div>
+
+          {/* ── RECENTS ── */}
+          <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', marginTop: 8 }}>
+            <span style={sectionLabel}>Recents</span>
+            {loading ? (
+              <div style={{ display: 'flex', justifyContent: 'center', padding: '16px 0' }}>
+                <div
+                  style={{
+                    width: 20,
+                    height: 20,
+                    border: '2px solid #00ff88',
+                    borderTopColor: 'transparent',
+                    borderRadius: '50%',
+                    animation: 'spin 0.8s linear infinite',
+                  }}
+                />
+              </div>
+            ) : sessions.length === 0 ? (
+              <p style={{ padding: '4px 16px', fontSize: 12, color: '#555' }}>No recent chats</p>
+            ) : (
+              sessions.map((session) => (
+                <div
+                  key={session.id}
+                  style={{ position: 'relative' }}
+                  onMouseEnter={() => setHoveredSession(session.id)}
+                  onMouseLeave={() => setHoveredSession(null)}
+                >
+                  <button
+                    onClick={() => handleSelectSession(session.id)}
+                    style={{
+                      ...menuItemBase,
+                      borderLeft:
+                        currentSessionId === session.id
+                          ? '2px solid #00ff88'
+                          : '2px solid transparent',
+                      background:
+                        currentSessionId === session.id
+                          ? 'rgba(0,255,136,0.1)'
+                          : hoveredSession === session.id
+                          ? 'rgba(255,255,255,0.06)'
+                          : 'transparent',
+                      color: currentSessionId === session.id ? '#00ff88' : '#aaa',
+                      paddingRight: 36,
+                    }}
+                  >
+                    <span
+                      style={{
+                        flex: 1,
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                        whiteSpace: 'nowrap',
+                      }}
+                    >
+                      {truncateTitle(session.title)}
+                    </span>
+                  </button>
+                  {hoveredSession === session.id && (
+                    <button
+                      onClick={(e) => handleDeleteSession(session.id, e)}
+                      title="Delete"
+                      style={{
+                        position: 'absolute',
+                        right: 8,
+                        top: '50%',
+                        transform: 'translateY(-50%)',
+                        background: 'transparent',
+                        border: 'none',
+                        color: '#555',
+                        cursor: 'pointer',
+                        padding: 4,
+                        borderRadius: 4,
+                        display: 'flex',
+                        alignItems: 'center',
+                      }}
+                    >
+                      <Trash2 size={13} />
+                    </button>
+                  )}
+                </div>
+              ))
+            )}
+          </div>
+
+          {/* ── BOTTOM ── */}
+          <div
+            style={{
+              padding: '12px 16px',
+              borderTop: '1px solid rgba(255,255,255,0.08)',
+              flexShrink: 0,
+            }}
+          >
+            {user && (
+              <>
+                <button
+                  style={{
+                    width: '100%',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 10,
+                    background: 'transparent',
+                    border: 'none',
+                    cursor: 'pointer',
+                    padding: 0,
+                  }}
+                  onClick={() => setShowAccount((v) => !v)}
+                >
+                  <div
+                    style={{
+                      width: 32,
+                      height: 32,
+                      borderRadius: '50%',
+                      background: '#00ff88',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      color: '#000',
+                      fontWeight: 700,
+                      fontSize: 14,
+                      flexShrink: 0,
+                    }}
+                  >
+                    {user?.email?.[0]?.toUpperCase() || 'U'}
+                  </div>
+                  <div style={{ flex: 1, minWidth: 0, textAlign: 'left' }}>
+                    <p
+                      style={{
+                        fontSize: 13,
+                        color: '#fff',
+                        margin: 0,
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                        whiteSpace: 'nowrap',
+                      }}
+                    >
+                      {user?.email || 'User'}
+                    </p>
+                  </div>
+                  <span
+                    style={{
+                      fontSize: 11,
+                      background: 'rgba(255,255,255,0.1)',
+                      color: '#aaa',
+                      padding: '1px 7px',
+                      borderRadius: 10,
+                    }}
+                  >
+                    Free
+                  </span>
+                </button>
+
+                <button
+                  style={{
+                    width: '100%',
+                    marginTop: 8,
+                    padding: '7px 12px',
+                    background: 'rgba(255,255,255,0.05)',
+                    border: '1px solid rgba(255,255,255,0.1)',
+                    borderRadius: 8,
+                    color: '#aaa',
+                    fontSize: 12,
+                    cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: 6,
+                  }}
+                >
+                  <span>⚡</span> Upgrade plan
+                </button>
+
+                {showAccount && (
+                  <div
+                    style={{
+                      marginTop: 8,
+                      borderRadius: 8,
+                      border: '1px solid rgba(0,255,136,0.15)',
+                      background: 'rgba(255,255,255,0.05)',
+                      padding: 8,
+                    }}
+                  >
+                    <button
+                      onClick={() => navigate('/profile')}
+                      style={{
+                        ...menuItemBase,
+                        fontSize: 12,
+                        padding: '6px 8px',
+                        gap: 8,
+                        color: 'rgba(255,255,255,0.8)',
+                        background: hoveredItem === 'acc-account' ? 'rgba(0,255,136,0.1)' : 'transparent',
+                        borderLeft: '2px solid transparent',
+                      }}
+                      onMouseEnter={() => setHoveredItem('acc-account')}
+                      onMouseLeave={() => setHoveredItem(null)}
+                    >
+                      Account
+                    </button>
+                    <button
+                      onClick={() => navigate('/utilities')}
+                      style={{
+                        ...menuItemBase,
+                        fontSize: 12,
+                        padding: '6px 8px',
+                        gap: 8,
+                        color: 'rgba(255,255,255,0.8)',
+                        background: hoveredItem === 'acc-settings' ? 'rgba(0,255,136,0.1)' : 'transparent',
+                        borderLeft: '2px solid transparent',
+                      }}
+                      onMouseEnter={() => setHoveredItem('acc-settings')}
+                      onMouseLeave={() => setHoveredItem(null)}
+                    >
+                      Settings
+                    </button>
+                    <button
+                      onClick={() => signOut()}
+                      style={{
+                        ...menuItemBase,
+                        fontSize: 12,
+                        padding: '6px 8px',
+                        gap: 8,
+                        color: '#ef4444',
+                        background: hoveredItem === 'acc-logout' ? 'rgba(239,68,68,0.1)' : 'transparent',
+                        borderLeft: '2px solid transparent',
+                      }}
+                      onMouseEnter={() => setHoveredItem('acc-logout')}
+                      onMouseLeave={() => setHoveredItem(null)}
+                    >
+                      Log out
+                    </button>
+                  </div>
+                )}
+              </>
+            )}
+
+            {!user && (
+              <button
+                onClick={() => navigate('/login')}
+                style={{
+                  width: '100%',
+                  padding: '8px 12px',
+                  background: 'rgba(0,255,136,0.1)',
+                  border: '1px solid rgba(0,255,136,0.2)',
+                  borderRadius: 8,
+                  color: '#00ff88',
+                  fontSize: 13,
+                  cursor: 'pointer',
+                }}
+              >
+                Sign in
+              </button>
+            )}
+          </div>
+        </aside>
+      )}
+
+      <style>{`
+        @keyframes spin { to { transform: rotate(360deg); } }
+      `}</style>
     </>
   );
 }
+
 interface SidebarSession {
   id: string;
   title: string;
