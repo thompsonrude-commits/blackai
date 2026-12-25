@@ -238,7 +238,7 @@ export default function HomePage({ user, isAdmin, onPluginOpen }: HomePageProps)
           transition={{delay: 1.4}}
           className="text-center mt-12 text-white/50 text-sm"
         >
-          <p>© 2026 Oboxa Technologies Limited</p>
+          <p>© {new Date().getFullYear()} Oboxa Technologies Nigeria Limited. All rights reserved.</p>
         </motion.div>
       </div>
     </div>
