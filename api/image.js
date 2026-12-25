@@ -255,30 +255,43 @@ module.exports = async (req, res) => {
 
   // Regular image generation
   const userPrompt = (bodyObj.prompt || 'beautiful African scenery').trim();
-  const prompt = enhancePrompt(userPrompt);
+  const GROQ_KEY = process.env.GROQ_API_KEY || process.env.GROQ_KEY || process.env.VITE_GROQ_KEY;
 
-  console.log('[Image] Prompt:', userPrompt.slice(0, 80));
+  // ── AI Prompt Rewriter (DALL-E style) ──────────────────────────────────
+  // Uses Groq LLM to rewrite the user's simple prompt into a rich, detailed
+  // image generation prompt — same technique DALL-E 3 uses internally
+  let finalPrompt;
+  const aiRewritten = await rewritePromptWithAI(userPrompt, GROQ_KEY);
+  if (aiRewritten) {
+    finalPrompt = aiRewritten; // AI-rewritten prompt — best quality
+    console.log('[Image] Using AI-rewritten prompt');
+  } else {
+    finalPrompt = enhancePrompt(userPrompt); // Fallback to rule-based enhancement
+    console.log('[Image] Using rule-based enhanced prompt');
+  }
+
+  console.log('[Image] Raw prompt:', userPrompt.slice(0, 80));
+  console.log('[Image] Final prompt:', finalPrompt.slice(0, 120));
 
   // 1. Gemini (best quality, free with existing key)
-  let imageData = await tryGeminiImage(enhancePrompt(userPrompt));
-  if (imageData) { console.log('[Image] ✅ Gemini'); return res.status(200).json({ imageUrl: imageData, provider: 'gemini', model: 'gemini-2.0-flash-image', latencyMs: Date.now() - startTime }); }
+  let imageData = await tryGeminiImage(finalPrompt);
+  if (imageData) { console.log('[Image] ✅ Gemini'); return res.status(200).json({ imageUrl: imageData, provider: 'gemini', model: 'gemini-2.0-flash-image', promptUsed: finalPrompt, latencyMs: Date.now() - startTime }); }
 
   // 2. Cloudflare FLUX schnell (free tier, needs CF key)
-  if (!imageData) imageData = await tryCloudflareFlux(enhancePrompt(userPrompt));
-  if (imageData) { console.log('[Image] ✅ CloudflareFlux'); return res.status(200).json({ imageUrl: imageData, provider: 'cloudflare', model: 'flux-1-schnell', latencyMs: Date.now() - startTime }); }
+  imageData = await tryCloudflareFlux(finalPrompt);
+  if (imageData) { console.log('[Image] ✅ CloudflareFlux'); return res.status(200).json({ imageUrl: imageData, provider: 'cloudflare', model: 'flux-1-schnell', promptUsed: finalPrompt, latencyMs: Date.now() - startTime }); }
 
   // 3. Pollinations (always free, no key)
-  if (!imageData) imageData = await tryPollinations(enhancePrompt(userPrompt), bodyObj.seed);
-  if (imageData) { console.log('[Image] ✅ Pollinations'); return res.status(200).json({ imageUrl: imageData, provider: 'pollinations', model: 'flux', latencyMs: Date.now() - startTime }); }
+  imageData = await tryPollinations(finalPrompt, bodyObj.seed);
+  if (imageData) { console.log('[Image] ✅ Pollinations'); return res.status(200).json({ imageUrl: imageData, provider: 'pollinations', model: 'flux', promptUsed: finalPrompt, latencyMs: Date.now() - startTime }); }
 
   // 4. StableHorde (community GPU, slow but free)
-  if (!imageData) imageData = await tryStableHorde(enhancePrompt(userPrompt));
-  if (imageData) { console.log('[Image] ✅ StableHorde'); return res.status(200).json({ imageUrl: imageData, provider: 'stablehorde', model: 'Realistic_Vision_V5.1', latencyMs: Date.now() - startTime }); }
+  imageData = await tryStableHorde(finalPrompt);
+  if (imageData) { console.log('[Image] ✅ StableHorde'); return res.status(200).json({ imageUrl: imageData, provider: 'stablehorde', model: 'Realistic_Vision_V5.1', promptUsed: finalPrompt, latencyMs: Date.now() - startTime }); }
 
   // 5. Craiyon (last resort)
-  if (!imageData) imageData = await tryCraiyon(enhancePrompt(userPrompt));
-  if (imageData) { console.log('[Image] ✅ Craiyon'); return res.status(200).json({ imageUrl: imageData, provider: 'craiyon', model: 'dall-e-mini', latencyMs: Date.now() - startTime }); }
+  imageData = await tryCraiyon(finalPrompt);
+  if (imageData) { console.log('[Image] ✅ Craiyon'); return res.status(200).json({ imageUrl: imageData, provider: 'craiyon', model: 'dall-e-mini', promptUsed: finalPrompt, latencyMs: Date.now() - startTime }); }
 
   console.error('[Image] All providers failed');
   return res.status(503).json({ error: 'All image providers are currently unavailable. Please try again in a few minutes.', attempted: ['gemini', 'cloudflare', 'pollinations', 'stablehorde', 'craiyon'], latencyMs: Date.now() - startTime });
-};
