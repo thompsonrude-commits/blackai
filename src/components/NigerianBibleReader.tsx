@@ -295,6 +295,14 @@ export default function NigerianBibleReader() {
   const [highlighted, setHighlighted] = useState<number | null>(null);
   const [copied, setCopied] = useState<number | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const checkMobile = () => setIsMobile(window.innerWidth < 768);
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
 
   const langConfig = LANGUAGES.find(l => l.id === lang)!;
   const book = BOOKS.find(b => b.id === bookId)!;
@@ -333,8 +341,8 @@ export default function NigerianBibleReader() {
         width: 260, flexShrink: 0, background:'#111118',
         borderRight:`1px solid ${accent}22`,
         display:'flex', flexDirection:'column', overflowY:'auto',
-        position: window.innerWidth < 768 ? 'fixed' : 'relative',
-        left: sidebarOpen || window.innerWidth >= 768 ? 0 : -260,
+        position: isMobile ? 'fixed' : 'relative',
+        left: sidebarOpen || !isMobile ? 0 : -260,
         top: 0, bottom: 0, zIndex: 100,
         transition:'left 0.3s',
       }}>
