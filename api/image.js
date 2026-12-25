@@ -111,16 +111,25 @@ async function fetchAsDataUrl(url, timeoutMs = 20000) {
 async function tryPollinations(prompt, seed) {
   const ep = encodeURIComponent(prompt);
   const s = seed || Math.floor(Math.random() * 1000000);
-  // Use POST API for better prompt handling with long/complex descriptions
-  const urls = [
-    `https://image.pollinations.ai/prompt/${ep}?width=1024&height=1024&seed=${s}&model=flux&nologo=true&enhance=true&nofeed=true`,
+  // Return direct URL first (fastest — no download needed, browser loads it directly)
+  const directUrls = [
+    `https://image.pollinations.ai/prompt/${ep}?width=1024&height=1024&seed=${s}&model=flux&nologo=true&nofeed=true`,
     `https://image.pollinations.ai/prompt/${ep}?width=1024&height=1024&seed=${s}&model=flux-realism&nologo=true&nofeed=true`,
-    `https://image.pollinations.ai/prompt/${ep}?width=1024&height=1024&seed=${s}&model=turbo&nologo=true&nofeed=true`,
     `https://image.pollinations.ai/prompt/${ep}?width=512&height=512&seed=${s}&nologo=true&nofeed=true`,
   ];
-  for (const url of urls) {
-    try { return await fetchAsDataUrl(url, 35000); }
-    catch (err) { console.warn('[Image] Pollinations failed:', err.message); }
+  for (const url of directUrls) {
+    try {
+      // Quick HEAD check to see if provider is up
+      const check = await fetch(url, { method: 'GET', signal: AbortSignal.timeout(35000) });
+      if (check.ok) {
+        const ct = check.headers.get('content-type') || '';
+        if (ct.startsWith('image/')) {
+          // Convert to base64 for consistent handling
+          const buffer = Buffer.from(await check.arrayBuffer());
+          if (buffer.length > 1000) return `data:${ct.split(';')[0]};base64,${buffer.toString('base64')}`;
+        }
+      }
+    } catch (err) { console.warn('[Image] Pollinations failed:', err.message); }
   }
   return null;
 }
@@ -203,13 +212,18 @@ async function tryCloudflareFlux(prompt) {
       `https://api.cloudflare.com/client/v4/accounts/${CF_ACCOUNT}/ai/run/@cf/black-forest-labs/flux-1-schnell`,
       {
         method: 'POST',
-        headers: { 'Authorization': `Bearer ${CF_TOKEN}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ prompt, num_steps: 4 }),
+        headers: { 
+          'Authorization': `Bearer ${CF_TOKEN}`,
+          'Content-Type': 'application/json',
+          'X-Auth-Email': '',
+        },
+        body: JSON.stringify({ prompt, num_steps: 4, guidance: 3.5 }),
         signal: AbortSignal.timeout(45000),
       }
     );
-    if (!r.ok) return null;
-    const d = await r.json();
+    const text = await r.text();
+    if (!r.ok) { console.warn('[Image] CloudflareFlux status:', r.status, text.slice(0,100)); return null; }
+    const d = JSON.parse(text);
     const b64 = d.result?.image;
     if (!b64) return null;
     return `data:image/jpeg;base64,${b64}`;
