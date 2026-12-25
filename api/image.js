@@ -178,29 +178,39 @@ async function tryCraiyon(prompt) {
 async function tryGeminiImage(prompt) {
   const GEMINI_KEY = process.env.GEMINI_API_KEY || process.env.GOOGLE_AI_KEY;
   if (!GEMINI_KEY) return null;
-  try {
-    const r = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-preview-image-generation:generateContent?key=${GEMINI_KEY}`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: { responseModalities: ['IMAGE', 'TEXT'] }
-        }),
-        signal: AbortSignal.timeout(45000),
+  // Try image models in order: Nano Banana 3 (latest) → Nano Banana 2 → Nano Banana
+  const imageModels = [
+    'gemini-nano-banana-3',
+    'gemini-3.1-flash-image',
+    'gemini-2.5-flash-image',
+    'gemini-3-pro-image',
+  ];
+  for (const model of imageModels) {
+    try {
+      const r = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${GEMINI_KEY}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: { responseModalities: ['IMAGE', 'TEXT'] }
+          }),
+          signal: AbortSignal.timeout(45000),
+        }
+      );
+      if (!r.ok) { const e = await r.json().catch(()=>{}); console.warn(`[Image] Gemini ${model}:`, r.status, e?.error?.message); continue; }
+      const d = await r.json();
+      const parts = d.candidates?.[0]?.content?.parts || [];
+      for (const part of parts) {
+        if (part.inlineData?.mimeType?.startsWith('image/')) {
+          console.log(`[Image] ✅ Gemini ${model}`);
+          return `data:${part.inlineData.mimeType};base64,${part.inlineData.data}`;
+        }
       }
-    );
-    if (!r.ok) return null;
-    const d = await r.json();
-    const parts = d.candidates?.[0]?.content?.parts || [];
-    for (const part of parts) {
-      if (part.inlineData?.mimeType?.startsWith('image/')) {
-        return `data:${part.inlineData.mimeType};base64,${part.inlineData.data}`;
-      }
-    }
-    return null;
-  } catch (err) { console.warn('[Image] GeminiImage failed:', err.message); return null; }
+    } catch (err) { console.warn(`[Image] Gemini ${model} threw:`, err.message); }
+  }
+  return null;
 }
 
 async function tryCloudflareFlux(prompt) {

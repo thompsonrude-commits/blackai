@@ -1164,7 +1164,7 @@ ALWAYS WORKS (in the user's language):
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${GEMINI_KEY}` },
           body: JSON.stringify({
-            model: 'gemini-2.5-flash',
+            model: 'gemini-3.8-flash',
             messages: finalMessages,
             temperature,
             max_tokens: maxTokens,
