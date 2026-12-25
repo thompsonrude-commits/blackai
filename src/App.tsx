@@ -212,26 +212,37 @@ export default function App() {
     </>
   );
 
-  // Unauthenticated layout — no sidebar (login required for chat history)
+  // Unauthenticated layout — show sidebar on chat/home pages
   if (!user && !developerUser) {
     return (
-      <div className="h-full flex flex-col bg-gradient-to-br from-black via-[#080808] to-[#111111] overflow-hidden">
-        <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
-          <Routes>
-            {sharedRoutes}
-            {/* Redirect /admin to login when not authenticated */}
-            <Route path="/admin" element={<Navigate to="/admin/login" replace />} />
-            <Route path="/admin/*" element={<Navigate to="/admin/login" replace />} />
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
+      <div className="h-full flex bg-gradient-to-br from-black via-[#080808] to-[#111111] overflow-hidden">
+        {/* Show sidebar even for unauthenticated users on home/chat */}
+        {(isHome || isChat) && (
+          <MinimalSidebar
+            user={null}
+            currentSessionId={currentSessionId}
+            onNewChat={handleNewChat}
+            onSelectSession={handleSelectSession}
+          />
+        )}
+        <div className="flex-1 flex flex-col overflow-hidden">
+          <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
+            <Routes>
+              {sharedRoutes}
+              {/* Redirect /admin to login when not authenticated */}
+              <Route path="/admin" element={<Navigate to="/admin/login" replace />} />
+              <Route path="/admin/*" element={<Navigate to="/admin/login" replace />} />
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          </div>
+          <PlatformStatus showVisual={false} />
+          <Footer />
+          <AnimatePresence>
+            {showLibrary && <UserLibrary user={user} onClose={() => setShowLibrary(false)} />}
+          </AnimatePresence>
+          <FloatingCalculator isOpen={showCalculator} onClose={() => setShowCalculator(false)} />
+          <CurrencyConverter isOpen={showCurrency} onClose={() => setShowCurrency(false)} />
         </div>
-        <PlatformStatus showVisual={false} />
-        <Footer />
-        <AnimatePresence>
-          {showLibrary && <UserLibrary user={user} onClose={() => setShowLibrary(false)} />}
-        </AnimatePresence>
-        <FloatingCalculator isOpen={showCalculator} onClose={() => setShowCalculator(false)} />
-        <CurrencyConverter isOpen={showCurrency} onClose={() => setShowCurrency(false)} />
       </div>
     );
   }
