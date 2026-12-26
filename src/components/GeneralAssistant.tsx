@@ -1813,15 +1813,6 @@ Use these meanings when the source contains these Edo phrases.`;
     <div ref={containerRef} className="relative flex flex-col h-[100dvh] max-h-[100dvh] text-white overflow-hidden touch-pan-y" style={{ background: '#1e1e2e', WebkitOverflowScrolling: 'touch' }}>
 
       {/* ── Top conversation bar ── */}
-      <div style={{height:48, flexShrink:0, display:'flex', alignItems:'center', justifyContent:'space-between', padding:'0 16px', background:'#1e1e2e', borderBottom:'1px solid rgba(255,255,255,0.06)', zIndex:30}}>
-        <div style={{flex:1}} />
-        <span style={{fontSize:14, fontWeight:500, color:'#aaa'}}>BLACK AI</span>
-        <div style={{flex:1, display:'flex', justifyContent:'flex-end', gap:8}}>
-          <button title="Share" style={{background:'transparent', border:'none', color:'#666', cursor:'pointer', fontSize:16, padding:'4px 6px', borderRadius:6}}>↗</button>
-          <button title="Export" style={{background:'transparent', border:'none', color:'#666', cursor:'pointer', fontSize:16, padding:'4px 6px', borderRadius:6}}>⬇</button>
-          <button title="More" style={{background:'transparent', border:'none', color:'#666', cursor:'pointer', fontSize:18, padding:'4px 6px', borderRadius:6}}>⋯</button>
-        </div>
-      </div>
 
       {/* Login Banner for guest users */}
       {!user && showLoginBanner && (
