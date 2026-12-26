@@ -353,6 +353,12 @@ function isImageRequest(text: string): boolean {
 
   if ((hasGenerate && hasImageWord) || hasExplicitVisualPhrase) return true;
 
+  // "generate of/an/a [subject description]" — user means generate image even without saying "image"
+  if (/^(?:generate|draw|paint|create|render|illustrate|show me)\s+(?:of|an?|the|me)?\s+\w/i.test(lower) && lower.length > 20) return true;
+
+  // "generate [person/place/thing] [doing something]" — scene description without "image" word
+  if (/^generate\s+\w/i.test(lower) && lower.length > 15) return true;
+
   const strongTriggers = [
     'generate image','create image','make image','draw me','paint me','picture of','image of','photo of','logo of','logo for','make a logo','create a logo','design a logo','make a poster','create a poster','generate art','create art','make art','ai art','generate a picture','i wan generate','i want image','i wan image','flag of','generate video','create video','make video','animate',
     'explain .* with a diagram','explain .* with an image','teach .* with a diagram','teach .* with pictures','show me a diagram','show me an image','make a diagram','draw a diagram','diagram of','chart of','graph of','visual explanation','teach me visually','step-by-step visual','illustrate','diagram for','image for','picture for'
