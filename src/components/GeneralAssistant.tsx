@@ -1901,7 +1901,7 @@ Use these meanings when the source contains these Edo phrases.`;
         >
         {messages.length === 0 && !isStreaming && !isBusy ? (
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col items-center justify-center h-full text-center px-4 pb-32">
-            <div className="mb-8 p-8 rounded-3xl" style={{background:'#1e1e2e', boxShadow:'8px 8px 16px #151521, -8px -8px 16px #27273b'}}><NineJALogo state={logoState} size={200} /></div>
+            <div className="mb-6"><NineJALogo state={logoState} size={180} /></div>
             <h2 className="text-3xl font-normal text-white mb-2">
               {getLocalizedGreeting(user?.displayName || '', selectedLanguage || 'pcm')}
             </h2>
