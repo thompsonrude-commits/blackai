@@ -523,7 +523,67 @@ function speakSentenceDirectly(
   window.speechSynthesis.speak(u);
 }
 
-// ── Playback queue ─────────────────────────────────────────────────────────
+// ── NaijaLLM TTS — Nigerian language voices ───────────────────────────────
+// Supports: Yoruba (yo), Igbo (ig), Hausa (ha), Pidgin (pcm), Nigerian English (en-NG)
+// Falls back to browser Web Speech API if unavailable
+
+async function speakWithNaijaLLM(text: string, language: string): Promise<boolean> {
+  try {
+    // Map language codes to NaijaLLM voice IDs
+    const voiceMap: Record<string, string> = {
+      'yo': 'yoruba-female-1',
+      'ig': 'igbo-female-1',
+      'ha': 'hausa-male-1',
+      'pcm': 'pidgin-male-1',
+      'en-NG': 'en-NG-AbeolaNeural',
+      'edo': 'en-NG-AbeolaNeural', // Best available for Edo
+    };
+    const voice = voiceMap[language] || voiceMap['pcm'];
+    const langCode = language === 'yo' ? 'yo' : language === 'ig' ? 'ig' : language === 'ha' ? 'ha' : language === 'pcm' ? 'pcm' : 'en-NG';
+
+    const r = await fetch('/api/v1/transcribe', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'tts', text: text.slice(0, 500), voice, language: langCode }),
+      signal: AbortSignal.timeout(10000),
+    });
+
+    if (!r.ok) return false;
+    const audioBlob = await r.blob();
+    if (audioBlob.size < 100) return false;
+
+    const audioUrl = URL.createObjectURL(audioBlob);
+    const audio = new Audio(audioUrl);
+    return new Promise((resolve) => {
+      audio.onended = () => { URL.revokeObjectURL(audioUrl); resolve(true); };
+      audio.onerror = () => { URL.revokeObjectURL(audioUrl); resolve(false); };
+      audio.play().catch(() => resolve(false));
+    });
+  } catch {
+    return false;
+  }
+}
+
+// Detect if text is in a Nigerian local language (Yoruba, Igbo, Hausa, Edo, Pidgin)
+function detectNigerianLanguage(text: string): string | null {
+  const lower = text.toLowerCase();
+  // Yoruba markers
+  if (/\b(ẹ|ọ|ṣ|gbogbo|ti|fun|ni|ati|lati|wọn|rẹ|mi|mo|o|ó|à|è|ì|ù)\b/i.test(text) ||
+      /\b(ẹni|ọlọrun|oluwa|yoruba|ibadan|abeokuta|osun)\b/i.test(lower)) return 'yo';
+  // Igbo markers
+  if (/\b(nna|nne|ụwa|ndụ|ọchịchị|chineke|ndi|ime|ọ|ụ|ị)\b/i.test(text) ||
+      /\b(igbo|anambra|enugu|owerri|onitsha)\b/i.test(lower)) return 'ig';
+  // Hausa markers
+  if (/\b(allah|ubangiji|ina|kai|su|ku|ya|ta|na|ba|da|wa|ko|ne|ce)\b/i.test(lower) &&
+      /\b(hausa|kano|kaduna|zaria|sokoto|maiduguri)\b/i.test(lower)) return 'ha';
+  // Edo markers
+  if (/\b(osanobua|nọyaẹnmwa|ẹdó|vbe|kevbe|rhunmwuda|sokpan|ọre|kọyọ|obiluu)\b/i.test(lower)) return 'edo';
+  // Pidgin markers
+  if (/\b(wetin|dey|abeg|omo|wahala|sabi|na im|e don|how far|no be|i dey|make i)\b/i.test(lower)) return 'pcm';
+  return null;
+}
+
+
 
 function processSpeechBuffer(assistantId: string, flush = false): void {
   let chunk: string | null;
@@ -555,6 +615,14 @@ async function drainQueue(): Promise<void> {
     void drainQueue();
   };
 
+  // Try NaijaLLM for Nigerian local languages first
+  const detectedLang = detectNigerianLanguage(adapted);
+  if (detectedLang) {
+    const naijaTTSWorked = await speakWithNaijaLLM(adapted, detectedLang);
+    if (naijaTTSWorked) { onDone(); return; }
+  }
+
+  // Fallback to browser Web Speech API
   speakSentenceDirectly(adapted, assistantId, onDone);
 }
 

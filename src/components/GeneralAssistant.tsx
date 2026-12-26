@@ -1990,9 +1990,11 @@ Use these meanings when the source contains these Edo phrases.`;
                 const docMatch = msg.content.match(documentRegex);
                 
                 // Also catch raw document JSON without code fence (AI sometimes skips the fence)
+                // Handles: {"title":...} directly, or "document {...}", or just the JSON object
                 const rawDocMatch = !docMatch && (
                   msg.content.match(/^\s*\{"title"\s*:\s*"[^"]+"\s*,\s*"format"\s*:/) ||
-                  msg.content.match(/^\s*document\s+\{"title"\s*:/i)
+                  msg.content.match(/^\s*document\s*\{?\s*"title"\s*:/i) ||
+                  msg.content.match(/^\s*\{"title"\s*:/) 
                 );
                 
                 if (docMatch) {
@@ -2005,13 +2007,26 @@ Use these meanings when the source contains these Edo phrases.`;
                   }
                 } else if (rawDocMatch) {
                   try {
-                    const jsonStr = msg.content.trim().startsWith('document ') 
-                      ? msg.content.trim().slice('document '.length).trim()
-                      : msg.content.trim();
+                    // Strip "document " prefix if present, then parse JSON
+                    let jsonStr = msg.content.trim();
+                    if (/^document\s+/i.test(jsonStr)) {
+                      jsonStr = jsonStr.replace(/^document\s+/i, '').trim();
+                    }
+                    // Handle "document {" where { is part of JSON
+                    if (/^document\s*\{/i.test(jsonStr)) {
+                      jsonStr = jsonStr.replace(/^document\s*/i, '').trim();
+                    }
                     documentData = JSON.parse(jsonStr);
                     textContent = '';
                   } catch {
-                    // Not valid JSON, leave as text
+                    // Try extracting just the JSON object from anywhere in the content
+                    const jsonExtract = msg.content.match(/(\{"title"\s*:[\s\S]*\})\s*$/);
+                    if (jsonExtract) {
+                      try {
+                        documentData = JSON.parse(jsonExtract[1]);
+                        textContent = '';
+                      } catch { /* leave as text */ }
+                    }
                   }
                 }
               }
