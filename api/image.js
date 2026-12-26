@@ -42,16 +42,18 @@ GENERAL AFRICAN RULES:
 - Photo style: National Geographic, editorial photography, NOT fantasy/sci-fi
 
 OUTPUT RULES:
-- Preserve user's exact intent completely
-- Add cultural accuracy details based on above knowledge
-- Add: lighting, camera style, mood
+- Preserve user's EXACT intent — do NOT add clothing, attire, or accessories unless user specified them
+- If user says "19 year old Nigerian boy" → describe the person ONLY, no costume additions
+- Add: skin tone (deep warm brown for Nigerian/African), lighting, camera style, natural setting
+- Always specify: "deep warm brown skin tone, authentic West African facial features"
 - Output ONLY the enhanced prompt — no explanations
-- Keep under 200 words
-- ALWAYS end prompt with quality boosters: photorealistic, natural lighting, sharp focus, high resolution, 8K, NOT embossed, NOT relief sculpture, NOT 3D render (unless requested), natural photograph style
-- NEVER copy or reproduce any existing real design, logo, or image found in reference — use references for style/color inspiration only, always create something original` },
+- Keep under 150 words
+- ALWAYS end with: photorealistic, natural daylight, sharp focus, 8K resolution, candid street photography style
+- NEVER copy any existing real design or image
+- NEVER add traditional attire/costume unless user asked for it` },
           { role: 'user', content: rawPrompt }
         ],
-        temperature: 0.7, max_tokens: 200, stream: false,
+        temperature: 0.3, max_tokens: 180, stream: false,
       }),
       signal: AbortSignal.timeout(8000),
     });
@@ -532,6 +534,9 @@ module.exports = async (req, res) => {
 
   // Handle visual-orchestrator requests
   if (url.includes('visual-orchestrator')) {
+    // Try Cloudflare first, Pollinations only as last resort
+    const cfImg = await tryCloudflareFlux(finalPrompt);
+    if (cfImg) return res.status(200).json({ ok: true, visual: { imageUrl: cfImg, provider: 'cloudflare', model: 'flux-2-dev', title: userPrompt.slice(0, 60), latencyMs: Date.now() - startTime } });
     const polUrl = getPollinationsUrl(finalPrompt, null, negativePrompt);
     return res.status(200).json({ ok: true, visual: { imageUrl: polUrl, provider: 'pollinations', model: 'flux', title: userPrompt.slice(0, 60), latencyMs: Date.now() - startTime } });
   }
@@ -539,23 +544,30 @@ module.exports = async (req, res) => {
   // Handle video requests (cinematic image placeholder)
   if (url.includes('video')) {
     const videoPrompt = finalPrompt + ', cinematic shot, 16:9 widescreen, film still, dramatic lighting';
+    const cfImg = await tryCloudflareFlux(videoPrompt);
+    if (cfImg) return res.status(200).json({ outputUrl: cfImg, videoUrl: cfImg, provider: 'cloudflare', model: 'flux-2-dev', latencyMs: Date.now() - startTime });
     const polUrl = getPollinationsUrl(videoPrompt, null, negativePrompt);
     return res.status(200).json({ outputUrl: polUrl, videoUrl: polUrl, provider: 'pollinations', model: 'flux', latencyMs: Date.now() - startTime });
   }
 
   // ── IMAGE GENERATION WATERFALL ────────────────────────────────────────────
-  // 1. Cloudflare FLUX schnell (best free quality, needs CF keys)
+  // PRIMARY: Cloudflare FLUX.2 Dev → Klein 9B → schnell (all tried before falling back)
+  // LAST RESORT ONLY: Pollinations (lower quality, used only if ALL Cloudflare models fail)
+
   let imageData = await tryCloudflareFlux(finalPrompt);
   if (imageData) {
-    console.log('[Image] ✅ Cloudflare FLUX');
-    return res.status(200).json({ imageUrl: imageData, provider: 'cloudflare', model: 'flux-1-schnell', promptUsed: finalPrompt, latencyMs: Date.now() - startTime });
+    return res.status(200).json({ imageUrl: imageData, provider: 'cloudflare', model: 'flux-2', promptUsed: finalPrompt, latencyMs: Date.now() - startTime });
   }
 
-  // 2. Pollinations — return URL directly (browser loads image, no server timeout)
-  const polUrl = getPollinationsUrl(finalPrompt, bodyObj.seed, negativePrompt);
-  console.log('[Image] ✅ Pollinations URL');
-  return res.status(200).json({ imageUrl: polUrl, provider: 'pollinations', model: 'flux', promptUsed: finalPrompt, latencyMs: Date.now() - startTime });
+  // Cloudflare completely failed (quota exhausted or keys missing) — use StableHorde
+  console.warn('[Image] Cloudflare failed — trying StableHorde');
+  imageData = await tryStableHorde(finalPrompt);
+  if (imageData) {
+    return res.status(200).json({ imageUrl: imageData, provider: 'stablehorde', model: 'Realistic_Vision_V5.1', promptUsed: finalPrompt, latencyMs: Date.now() - startTime });
+  }
 
-  // Note: StableHorde and Craiyon kept as async fallbacks but not used in main path
-  // because they exceed Vercel's 60s timeout. Enable when moving to longer timeout hosting.
+  // Last resort: Pollinations URL (lower quality but always available)
+  console.warn('[Image] All quality providers failed — falling back to Pollinations');
+  const polUrl = getPollinationsUrl(finalPrompt, bodyObj.seed, negativePrompt);
+  return res.status(200).json({ imageUrl: polUrl, provider: 'pollinations', model: 'flux', promptUsed: finalPrompt, latencyMs: Date.now() - startTime });
 };
