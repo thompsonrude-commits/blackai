@@ -228,5 +228,27 @@ export async function enhancePrompt(prompt: string): Promise<string> {
   return `${prompt.trim()}, polished concept art, clean educational composition, African-inspired palette, high contrast`;
 }
 
+export async function generateImageWithSource(
+  sourceImageBase64: string,
+  editInstruction: string
+): Promise<{ imageUrl: string; provider: string } | null> {
+  try {
+    const response = await fetch('/api/v1/image/generate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        prompt: editInstruction,
+        sourceImage: sourceImageBase64,
+      }),
+    });
+    if (!response.ok) return null;
+    const data = await response.json();
+    return data.imageUrl ? { imageUrl: data.imageUrl, provider: data.provider } : null;
+  } catch (err) {
+    console.warn('[ImageEdit] generateImageWithSource failed:', err);
+    return null;
+  }
+}
+
 
 

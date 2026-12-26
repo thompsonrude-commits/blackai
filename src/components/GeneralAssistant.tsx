@@ -1433,6 +1433,60 @@ export default function GeneralAssistant({ user, isAdmin, currentSessionId, onOp
         if (f.type === 'image' && f.preview) {
           setMessages(prev => [...prev, { role: 'model', content: `🔍 Analyzing image: **${f.name}**…`, timestamp: Date.now(), isNew: true }]);
           try {
+            const isEditRequest = /\b(enhance|improve|change|modify|edit|make it|convert|transform|style|filter|color|brighter|darker|sharper|blur|cartoon|anime|sketch|painting|oil painting|watercolor|black and white|sepia|vintage|realistic|background|remove background|add|insert|replace)\b/i.test(userMessage);
+
+            if (isEditRequest && f.preview) {
+              // USER WANTS TO EDIT THE IMAGE — use img2img
+              setMessages(prev => {
+                const updated = [...prev];
+                const lastIdx = updated.length - 1;
+                if (updated[lastIdx]?.content?.startsWith('🔍 Analyzing image:')) {
+                  updated[lastIdx] = { ...updated[lastIdx], content: `🎨 Editing image: **${f.name}**…`, isNew: true };
+                }
+                return updated;
+              });
+              
+              try {
+                const { generateImageWithSource } = await import('../lib/imageService');
+                const result = await generateImageWithSource(f.preview, userMessage);
+                
+                if (result?.imageUrl) {
+                  setMessages(prev => {
+                    const updated = [...prev];
+                    const lastIdx = updated.length - 1;
+                    if (updated[lastIdx]?.content?.startsWith('🎨 Editing image:')) {
+                      updated[lastIdx] = {
+                        ...updated[lastIdx],
+                        content: `__IMAGE__${result.imageUrl}`,
+                        imagePrompt: userMessage,
+                        imgType: 'ai' as const,
+                        imgLabel: `🎨 ${userMessage}`,
+                        isNew: true
+                      };
+                    }
+                    return updated;
+                  });
+                  historyRef.current.push({ role: 'user', content: `[Image edit: ${userMessage}]` });
+                  historyRef.current.push({ role: 'assistant', content: `__IMAGE__${result.imageUrl}` });
+                } else {
+                  throw new Error('No image returned');
+                }
+              } catch (err: any) {
+                const { analyzeImageViaOrchestrator } = await import('../lib/aiOrchestratorBridge');
+                const result = await analyzeImageViaOrchestrator(f.preview, `The user wants to ${userMessage}. Since direct image editing isn't available right now, describe in detail what the edited version should look like, and provide a generation prompt they can use.`);
+                const resultText = sanitizeVisionResponse(result.text);
+                setMessages(prev => {
+                  const updated = [...prev];
+                  const lastIdx = updated.length - 1;
+                  if (updated[lastIdx]?.content?.startsWith('🎨 Editing image:')) {
+                    updated[lastIdx] = { ...updated[lastIdx], content: `I can describe how to edit this image:\n\n${resultText}`, isNew: true };
+                  }
+                  return updated;
+                });
+              }
+              setIsBusy(false); setLogoState('success'); setTimeout(() => setLogoState('idle'), 2000); return;
+            }
+
             const isOcrRequest = /\b(read|ocr|extract text|text in|what does.*say)\b/i.test(userMessage);
             
             // Default detailed vision prompt focusing on main subject

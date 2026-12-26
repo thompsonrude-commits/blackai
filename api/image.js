@@ -302,6 +302,42 @@ async function tryCloudflareFlux(prompt) {
   } catch (err) { console.warn('[Image] CloudflareFlux failed:', err.message); return null; }
 }
 
+// ── IMG2IMG: Cloudflare image editing ─────────────────────────────────────
+// Takes an existing image + edit instruction and returns a modified version
+async function tryCloudflareImg2Img(imageBase64, editPrompt, strength = 0.75) {
+  const CF_ACCOUNT = process.env.CLOUDFLARE_ACCOUNT_ID;
+  const CF_TOKEN = process.env.CLOUDFLARE_API_TOKEN;
+  if (!CF_ACCOUNT || !CF_TOKEN) return null;
+  
+  // Remove data URL prefix if present
+  const cleanBase64 = imageBase64.replace(/^data:image\/\w+;base64,/, '');
+  
+  try {
+    const r = await fetch(
+      `https://api.cloudflare.com/client/v4/accounts/${CF_ACCOUNT}/ai/run/@cf/runwayml/stable-diffusion-v1-5-img2img`,
+      {
+        method: 'POST',
+        headers: { 'Authorization': `Bearer ${CF_TOKEN}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          prompt: editPrompt,
+          image: Array.from(Buffer.from(cleanBase64, 'base64')),
+          strength: strength,
+          guidance: 7.5,
+          num_steps: 20,
+        }),
+        signal: AbortSignal.timeout(60000),
+      }
+    );
+    const text = await r.text();
+    if (!r.ok) { console.warn('[Image] CF img2img status:', r.status, text.slice(0, 100)); return null; }
+    const d = JSON.parse(text);
+    const b64 = d.result?.image;
+    if (!b64) return null;
+    console.log('[Image] ✅ Cloudflare img2img');
+    return `data:image/jpeg;base64,${b64}`;
+  } catch (err) { console.warn('[Image] CF img2img failed:', err.message); return null; }
+}
+
 // ── NEGATIVE PROMPT BUILDER ───────────────────────────────────────────────────
 function buildNegativePrompt(userPrompt, isCreativeDesign) {
   const lower = userPrompt.toLowerCase();
@@ -464,6 +500,30 @@ module.exports = async (req, res) => {
     const videoPrompt = finalPrompt + ', cinematic shot, 16:9 widescreen, film still, dramatic lighting';
     const polUrl = getPollinationsUrl(videoPrompt, null, negativePrompt);
     return res.status(200).json({ outputUrl: polUrl, videoUrl: polUrl, provider: 'pollinations', model: 'flux', latencyMs: Date.now() - startTime });
+  }
+
+  // ── IMG2IMG: If a source image is provided for editing ────────────────────
+  const sourceImageBase64 = bodyObj.sourceImage || bodyObj.image || null;
+  
+  if (sourceImageBase64) {
+    console.log('[Image] img2img mode — editing existing image');
+    
+    const editInstruction = finalPrompt;
+    
+    let editedImage = await tryCloudflareImg2Img(sourceImageBase64, editInstruction, 0.65);
+    
+    if (editedImage) {
+      return res.status(200).json({ 
+        imageUrl: editedImage, 
+        provider: 'cloudflare-img2img', 
+        model: 'stable-diffusion-v1-5-img2img',
+        promptUsed: editInstruction,
+        latencyMs: Date.now() - startTime 
+      });
+    }
+    
+    console.log('[Image] img2img fallback — using text-to-image with edit description');
+    // Continue to normal generation waterfall with editInstruction as prompt
   }
 
   // ── IMAGE GENERATION WATERFALL ────────────────────────────────────────────
