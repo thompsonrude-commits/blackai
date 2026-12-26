@@ -46,7 +46,8 @@ OUTPUT RULES:
 - Add cultural accuracy details based on above knowledge
 - Add: lighting, camera style, mood
 - Output ONLY the enhanced prompt — no explanations
-- Keep under 200 words` },
+- Keep under 200 words
+- NEVER copy or reproduce any existing real design, logo, or image found in reference — use references for style/color inspiration only, always create something original` },
           { role: 'user', content: rawPrompt }
         ],
         temperature: 0.7, max_tokens: 200, stream: false,
@@ -302,9 +303,9 @@ async function tryCloudflareFlux(prompt) {
 }
 
 // ── NEGATIVE PROMPT BUILDER ───────────────────────────────────────────────────
-function buildNegativePrompt(userPrompt) {
+function buildNegativePrompt(userPrompt, isCreativeDesign) {
   const lower = userPrompt.toLowerCase();
-  const negatives = ['blurry', 'low quality', 'distorted', 'ugly', 'watermark', 'text', 'logo'];
+  const negatives = ['blurry', 'low quality', 'distorted', 'ugly', 'watermark', 'low resolution'];
 
   if (/\b(lagos|nigeria|nigerian|west africa|benin city|abuja|kano|ibadan|ph|port harcourt)\b/i.test(lower)) {
     negatives.push(...['mountains', 'cruise ships', 'European architecture', 'Middle Eastern architecture', 'Indian architecture', 'NYC taxi', 'yellow cab', 'snow', 'desert', 'pyramids', 'Eiffel Tower', 'Big Ben', 'white skin', 'European faces', 'Asian faces', 'generic African stereotypes']);
@@ -315,8 +316,8 @@ function buildNegativePrompt(userPrompt) {
   if (/\b(benin|edo|oba|benin kingdom)\b/i.test(lower)) {
     negatives.push(...['domes', 'minarets', 'Indian palace', 'European castle', 'colonial architecture', 'wrong flags', 'fantasy', 'sci-fi', 'grey skin', 'alien', 'metallic skin']);
   }
-  if (/\b(warrior|samurai|viking|knight)\b/i.test(lower)) {
-    negatives.push(...['fantasy', 'sci-fi armor', 'horned helmet on viking (inaccurate)', 'modern weapons']);
+  if (isCreativeDesign) {
+    negatives.push(...['existing brand logo', 'copyright symbol', 'website URL watermark', 'copied design', 'blurry text', 'distorted text', 'illegible text', 'misspelled words']);
   }
 
   return negatives.join(', ');
@@ -424,27 +425,31 @@ module.exports = async (req, res) => {
 
   const lowerPrompt = userPrompt.toLowerCase();
 
-  // ── Detect creative/design requests — skip reference search for these ──────
-  // For flyers, logos, posters, banners, invitations: generate fresh, never reference
-  // real images from the internet (would pull existing designs with wrong branding/URLs)
+  // ── Detect creative/design requests — use design-focused reference search ──
   const isCreativeDesign = /\b(flyer|poster|banner|logo|invitation|card|brochure|infographic|cover|thumbnail|billboard|advertisement|advert|ad design|social media post|instagram post|facebook post|design for|create a flyer|make a flyer|design a logo|business card)\b/i.test(lowerPrompt);
 
-  // AI prompt rewriting (DALL-E style) with reference image context
-  let referenceContext = null;
-  if (!isCreativeDesign) {
-    // Only search references for realistic/photographic requests, NOT creative designs
-    referenceContext = await searchReferenceImages(userPrompt);
+  // AI prompt rewriting (DALL-E style) with reference context
+  // For creative designs: search for design style/color inspiration (NOT actual image URLs)
+  // For realistic images: search for visual description of the subject
+  let referenceSearchQuery = userPrompt;
+  if (isCreativeDesign) {
+    // Search for design principles, color palettes, style guides — NOT actual images
+    // Extract the subject (e.g. "restaurant flyer" → "restaurant branding colors typography style")
+    const subject = userPrompt.replace(/\b(flyer|poster|banner|logo|invitation|design|create|make|generate|build)\b/gi, '').trim();
+    referenceSearchQuery = `${subject} brand identity color scheme typography design style inspiration`;
   }
+
+  const referenceContext = await searchReferenceImages(referenceSearchQuery);
 
   // AI prompt rewriting with reference context injected
   let aiRewritten = null;
   if (referenceContext) {
-    aiRewritten = await rewritePromptWithAI(userPrompt + '\n\nREFERENCE CONTEXT (use these visual details):\n' + referenceContext, GROQ_KEY);
+    aiRewritten = await rewritePromptWithAI(userPrompt + '\n\nDESIGN REFERENCE CONTEXT (use for style/color inspiration only, do NOT copy any existing design):\n' + referenceContext, GROQ_KEY);
   } else {
     aiRewritten = await rewritePromptWithAI(userPrompt, GROQ_KEY);
   }
   const finalPrompt = aiRewritten || enhancePrompt(userPrompt);
-  const negativePrompt = buildNegativePrompt(userPrompt);
+  const negativePrompt = buildNegativePrompt(userPrompt, isCreativeDesign);
   if (referenceContext) console.log('[Image] Reference context injected:', referenceContext.slice(0, 100));
   console.log('[Image] Raw:', userPrompt.slice(0, 60), '| Final:', finalPrompt.slice(0, 80));
 
