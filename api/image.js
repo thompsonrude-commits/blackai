@@ -174,37 +174,61 @@ async function searchReferenceImages(prompt) {
 
   // 5. DOMAIN-SPECIFIC KNOWLEDGE BASE (built-in, instant, no API needed)
   const knowledgeBase = {
-    'benin kingdom warrior': 'coral bead chest plate (ukporobo), leopard skin wrapper (akhue), bronze hip ornaments, tall coral bead crown (ake), brass anklets, hand-forged iron sword (ada), woven raffia waist belt, red and black war paint, ancient city walls (Iya) background, tropical forest',
-    'benin oba': 'full coral bead regalia from head to toe, tall coral bead crown, coral bead necklace stacked to chin, coral bead wristbands, leopard tooth necklace, royal scepter, seated on carved wooden throne, Benin palace courtyard',
-    'yoruba traditional': 'hand-woven Aso-Oke fabric in indigo/gold/red, Gele headwrap (women) or Fila cap (men), coral and gold bead jewelry, Adire tie-dye patterns, Yoruba compound house background',
-    'igbo traditional': 'Isi-agu fabric with lion head pattern, George wrapper for women, red cap with eagle feather (Ozo title holder), Otigbiri staff, coral beads, palm tree background',
-    'hausa traditional': 'embroidered Babban Riga flowing robe, Hula cap, leather sandals, ancient Kano city walls background, Sahel savanna, camel in distance',
-    'fulani woman': 'elaborate braided hair with amber beads, face with traditional lip tattoo (kohl), silver coin jewelry, embroidered blouse, cattle in background, Sahel landscape',
-    'yoruba festival': 'Egungun masquerade elaborate costume with layered colorful fabric, crowd of onlookers, drumming, festival atmosphere, tropical setting',
-    'samurai': 'full Edo period samurai armor (tosei-gusoku), intricate lacquered chest plate, kabuto helmet with maedate crest, katana and wakizashi at hip, Japanese garden or battlefield background, cherry blossoms',
-    'viking warrior': 'chainmail armor, round shield with iron boss, iron helmet (no horns — historically accurate), bearded, Norse longship in harbor background, gray stormy sea',
-    'medieval knight': 'full plate armor with heraldic symbols, great helm, longsword, shield with coat of arms, castle battlements background, cobblestone courtyard',
-    'ancient egyptian': 'white linen kilt, golden collar (wesekh), kohl eye makeup, blue and gold headdress, hieroglyphic stone columns, desert and pyramid background, Nile river',
-    'roman gladiator': 'leather subarmalis chest guard, manica arm guard, galea helmet with crest, gladius short sword, oval scutum shield, Colosseum sand arena background, roaring crowd',
-    'maasai warrior': 'red shuka cloth wrap, ochre-dyed braided hair, jumping (adumu), beaded collar jewelry, long staff, East African savanna, Mount Kilimanjaro background',
-    'geisha': 'elaborate white face makeup with red lips, black wig with kanzashi ornaments, ornate silk kimono with obi sash, wooden geta sandals, Japanese tea house garden, cherry blossoms',
-    'lion pride': 'African lion pride on golden savanna, cubs playing, lionesses resting in acacia shade, dominant male with thick mane, Mount Kilimanjaro on horizon, golden hour light',
-    'elephant herd': 'African elephant family crossing river, matriarch leading, calves swimming, dramatic clouds, Amboseli National Park setting, dust swirling, Mount Kilimanjaro background',
-    'gorilla': 'mountain gorilla silverback in dense Bwindi forest, intense amber eyes, chest-pounding display, lush green vegetation, misty Rwanda mountain forest',
-    'jollof rice': 'steaming Nigerian party jollof rice, smoky tomato base, vibrant orange-red color, whole peppers, served with fried plantain and grilled chicken, overhead shot on rustic wooden table, natural window light',
-    'suya': 'grilled Nigerian suya beef skewers, spiced with yaji pepper mix, served on newspaper, with sliced onions and tomatoes, street food atmosphere, smoke and flame visible, night market setting',
-    'pounded yam and egusi': 'smooth white pounded yam with palm-orange egusi soup, stockfish and beef visible, traditional clay pot, wooden pestle nearby, earthy kitchen setting',
-    'sushi platter': 'artisanal Japanese sushi platter, nigiri and maki rolls, salmon roe, pickled ginger, wasabi, ceramic plate on dark wood, soft side lighting, restaurant quality',
-    'french cuisine': 'refined French cuisine, sauce reduction, micro herbs garnish, fine dining plating, white porcelain plate, candlelit restaurant ambiance',
-    'lagos skyline': 'Lagos Nigeria skyline at sunset, Victoria Island skyscrapers reflected in Lagos Lagoon, golden hour, motorboats on water, Third Mainland Bridge in distance, dramatic clouds',
-    'benin city': 'Benin City Nigeria, historic city walls (Iya), ancient moat, tropical forest, traditional compound houses with red laterite soil, palm trees, spiritual shrines',
-    'nigerian village': 'traditional Nigerian village, mud brick compound walls, children playing in red laterite courtyard, palm trees, tropical vegetation, women in colorful Ankara fabric',
-    'nebula': 'stunning interstellar nebula, swirling clouds of ionized gas in deep magenta and electric blue, star-forming regions, Hubble Space Telescope quality, ultra detailed, 8K',
-    'black hole': 'supermassive black hole with accretion disk, Event Horizon Telescope style, glowing orange ring, gravitational lensing bending light, deep space background, scientifically accurate',
-    'cyberpunk city': 'cyberpunk megacity, neon signs in Japanese and English, rain-slicked streets reflecting neon, flying cars, holographic advertisements, dystopian atmosphere, Blade Runner aesthetic',
-    'great mosque of djenne': 'Great Mosque of Djenné Mali, largest mud brick building in world, distinctive wooden toron poles, annual plastering festival, blue sky, West African architecture',
-    'nigerian mosque': 'ornate Nigerian mosque, minaret, Islamic geometric patterns, tropical setting, prayer time, golden light',
-    'nigerian church': 'modern Nigerian megachurch exterior, large congregation, vibrant colors, tropical garden, blue sky',
+    // ── LAGOS, NIGERIA ──────────────────────────────────────────────────────
+    'lagos skyline': 'Lagos Nigeria Victoria Island skyline at golden hour, Lagos Lagoon in foreground with motorboats and wooden canoes, Eko Atlantic City towers visible, Third Mainland Bridge stretching across the lagoon, lush tropical palm trees on Lagos Island, yellow danfo minibuses in traffic below, NO mountains (Lagos is flat coastal city), NO cruise ships, red laterite soil visible, humid tropical haze, Nigeria 🇳🇬',
+    'lagos city': 'Lagos Nigeria aerial view, Victoria Island skyscrapers, Lagos Lagoon, Third Mainland Bridge, dense tropical urban sprawl, Balogun market rooftops, yellow danfo minibuses, keke napep tricycles, okada motorcycles weaving through traffic, palm trees, red laterite soil, humid coastal air, NO mountains NO cruise ships NO desert',
+    'lagos traffic': 'Lagos go-slow traffic jam, Apapa road or Carter Bridge, battered Toyota Corolla/Camry/Honda in various states, yellow danfo minibuses with Lagos State Transport Authority markings, keke napep yellow tricycles, okada motorcycles, roadside hawkers selling water sachets and plantain chips, traders walking between cars, tropical heat haze, dusty air',
+    'lagos taxi': 'Lagos Nigeria taxi, beat-up yellow Toyota Corolla or Camry with black stripe, Lagos State Transport Authority markings, dented body panels, prayer stickers on dashboard, Lagos Lagoon and Third Mainland Bridge in background, tropical coastal setting, NOT a clean NYC taxi, NOT a modern car, authentic Lagos street scene',
+    'lagos bus': 'Lagos danfo yellow minibus, faded yellow paint with black stripe, overloaded passengers, dented body, conductor hanging from open door shouting destination, Oshodi or Ojota bus park, hawkers surrounding the bus, tropical heat',
+    'lagos market': 'Lagos Balogun market or Oshodi market, densely packed stalls with colourful Ankara fabrics, traders in traditional dress, overhead tarpaulins blocking sun, narrow alleyways packed with people, generators running, Red Star Express delivery trucks, tropical heat, red laterite mud puddles',
+    'lagos beach': 'Lagos Elegushi beach or Tarkwa Bay, crowded Nigerian beach, vendors selling coconuts and fried fish (bole), speedboats in Lagos Harbour, suya grills with smoke rising, Nigerians in casual wear, lush tropical palm trees, warm golden sun on the Atlantic Ocean, vibrant colourful beach umbrellas',
+    'lekki': 'Lekki Lagos Nigeria, modern residential estate, Lekki-Epe Expressway, luxury apartment blocks, Lekki Conservation Centre canopy walkway visible, Lagos Lagoon on one side, Atlantic Ocean on other, tropical vegetation, wealthy Lagos neighbourhood',
+
+    // ── BENIN KINGDOM / EDO STATE ──────────────────────────────────────────
+    'benin kingdom': 'Ancient Benin Kingdom Nigeria Edo State, traditional Benin mud palace (Oba palace Benin City) with terracotta clay walls, decorative bronze plaques mounted on palace walls, Igun Street bronze casters at work, ancient moat (Iya walls) surrounding the city, tropical dense forest, red laterite soil, corrugated iron roofs on surrounding buildings, NO domes NO Indian architecture NO colonial buildings NO wrong flags',
+    'benin palace': 'Oba palace Benin City Nigeria, traditional Edo mud architecture with terracotta decorative patterns, ornate carved wooden doors, coral bead curtains at entrance, ancient bronze plaques depicting warriors and ceremonies mounted on walls, royal guards in coral bead regalia, lush tropical courtyard with ancient trees, terracotta sculptures at entrance pillars, NOT colonial NOT European NOT Indian',
+    'benin kingdom warrior': 'Ancient Benin Kingdom warrior, coral bead chest plate (ukporobo), leopard skin wrapper (akhue), bronze hip ornaments, tall coral bead crown (ake), brass anklets, hand-forged iron sword (ada), red and black war paint on face and chest, ancient terracotta Benin city walls in background, tropical forest, warm deep brown West African skin, dramatic torchlight, National Geographic quality, NOT alien skin NOT grey skin NOT fantasy armour',
+    'benin oba': 'Oba of Benin in full regalia, entire body covered in coral beads from neck to feet, tall coral bead crown (ekpokin), coral bead necklace stacked to chin level, royal palace courtyard, bronze plaques on walls, ancient terracotta architecture, coral bead wristbands, royal scepter (ada), warm deep brown West African skin',
+    'benin bronze': 'Benin bronze plaque or sculpture, 16th century Benin Kingdom Nigeria, intricate cast bronze with detailed warrior or Oba figure, coral bead regalia depicted in bronze, displayed in museum setting or on palace wall, warm brown metal patina, masterwork craftsmanship',
+    'benin city': 'Benin City Nigeria Edo State, busy city streets with tropical vegetation, ancient Oba palace walls visible, roadside bronze and ivory craft markets (Igun Street), red laterite soil roads, keke napep tricycles, okada motorcycles, Benin City skyline with modest buildings and tropical trees, NOT modern skyscrapers, lively West African city',
+
+    // ── ABUJA, NIGERIA ──────────────────────────────────────────────────────
+    'abuja': 'Abuja Federal Capital Territory Nigeria, Aso Rock granite outcrop dominating the skyline (massive natural rock formation), National Mosque with green dome and minarets, National Christian Centre, Central Business District with Nigerian government buildings, wide planned avenues with flowering trees, clean orderly city unlike Lagos chaos, Millennium Park fountain, dry savanna vegetation (not tropical), red duricrust soil',
+    'aso rock': 'Aso Rock Abuja Nigeria, massive exposed granite monolith rising 400 metres above the surrounding plains, State House (Presidential Villa) buildings at its base, tropical bushland surrounding, blue sky with cumulus clouds, National Flag of Nigeria flying, dry season harmattan haze',
+
+    // ── PORT HARCOURT / NIGER DELTA ─────────────────────────────────────────
+    'port harcourt': 'Port Harcourt Rivers State Nigeria, Garden City, oil refinery facilities in distance with flares burning, mangrove creeks and Niger Delta waterways, wooden fishing boats on brown river water, GRA (Government Reserved Area) with oil company buildings, tropical equatorial vegetation, humid misty atmosphere, oil palm trees',
+
+    // ── KANO, NORTHERN NIGERIA ──────────────────────────────────────────────
+    'kano': 'Kano State northern Nigeria, ancient Kano City walls (13th century mud walls still standing), Kurmi Market (oldest market in West Africa) with leather goods stalls, Emir\'s Palace elaborate mud architecture, men in white flowing kaftans and embroidered caps, yellow and white buildings, Sahel savanna dry landscape, harmattan dust, camels in distance, indigo dye pits (kofar mata)',
+
+    // ── NIGERIAN FOOD ───────────────────────────────────────────────────────
+    'jollof rice': 'Steaming Nigerian party jollof rice, smoky tomato and pepper base, vibrant orange-red colour, basmati or long grain rice, whole scotch bonnets and bay leaves visible, served in a large pot or on a white plate garnished with fresh tomato and cucumber slices, fried plantain (dodo) alongside, grilled chicken on top, overhead flat lay on wooden table, natural lighting, food photography style',
+    'suya': 'Nigerian suya beef skewers, thinly sliced beef coated in yaji spice (ground peanut, ginger, paprika), blackened char marks from open flame grill, served wrapped in newspaper with raw sliced onions and fresh tomatoes, smoke rising from coal grill, night market setting, vendor in apron, yellow sodium street lights, authentic Lagos or Abuja street food',
+    'pounded yam egusi': 'Nigerian pounded yam and egusi soup, smooth ivory white mounded pounded yam, thick palm oil orange egusi (melon seed) soup with dried fish and assorted beef/tripe, traditional clay pot, smoked stockfish visible in soup, palm oil colour, wooden mortar and pestle nearby, rustic Nigerian kitchen, authentic West African food photography',
+    'pepper soup': 'Nigerian catfish pepper soup (point-and-kill), clear spiced broth with scotch bonnet peppers, fresh catfish pieces, uziza leaves floating, served in a clay pot or enamel bowl, condensation on bowl surface, steam rising, palm wine gourd nearby, riverside restaurant setting',
+    'owambe party': 'Nigerian owambe party spread, long table with jollof rice, fried rice, puff puff, small chops, moin moin, fried chicken, plantain, pepper soup, Chapman drinks, well-dressed Nigerians in matching aso-ebi fabric in background, colourful tablecloths, festive atmosphere',
+
+    // ── NIGERIAN FASHION ────────────────────────────────────────────────────
+    'yoruba traditional': 'Yoruba traditional attire Nigeria, hand-woven Aso-Oke fabric in indigo/gold/maroon, women in matching Iro (wrapper) and Buba (blouse) with elaborate Gele headwrap, men in Agbada flowing gown or Dashiki, coral and gold beaded necklaces, Lagos or Ibadan compound house background, owambe celebration',
+    'igbo traditional': 'Igbo traditional attire Nigeria, Isi-agu fabric with lion head pattern for men, George wrapper for women, red cap (Ozo title or chi hat) with eagle feather, coral beaded necklace, otigbiri walking staff, palm frond decorations, Igbo village square background, Southeast Nigeria',
+    'hausa traditional': 'Hausa traditional attire northern Nigeria, men in elaborate embroidered Babban Riga or Kaftan with Hula cap, women in Zani (wraparound skirt) and Madauki (blouse), intricate embroidery patterns, ancient Kano mud walls background, camels, dry Sahel savanna setting',
+    'fulani woman': 'Fulani woman northern Nigeria, elaborate braided hair (sharo) adorned with amber and silver coins, traditional face tattoo (kohl) around eyes and chin, stacked silver coin necklaces, embroidered blouse, Sahel savanna background with cattle, calabash on head',
+
+    // ── AFRICA CONTINENT ────────────────────────────────────────────────────
+    'maasai warrior': 'Maasai warrior Kenya or Tanzania, red shuka cloth wrapped around body, ochre-dyed braided hair extensions, jumping (adumu) competitive leaping dance, beaded collar necklace, long warrior staff, East African savanna, Mount Kilimanjaro snow-capped peak in background, golden hour light on acacia trees',
+    'masai mara': 'Maasai Mara National Reserve Kenya, vast golden savanna grasslands, wildebeest migration river crossing with Nile crocodiles, pride of lions resting under acacia tree, hot air balloons at sunrise, Mount Kilimanjaro faintly visible on horizon, dramatic storm clouds gathering, golden afternoon light',
+    'cairo': 'Cairo Egypt, Giza Pyramids and Great Sphinx in desert with modern Cairo urban sprawl in background, Nile River visible, Al-Azhar Mosque minarets, yellow desert sand, hazy sky, camel riders near pyramids, typical Middle Eastern / North African city',
+
+    // ── GLOBAL HISTORICAL WARRIORS ─────────────────────────────────────────
+    'samurai': 'Japanese Edo period samurai in full tosei-gusoku armour, intricately lacquered chest plate (do), kabuto helmet with kuwagata horns (NOT horns on sides), silk lacing on armour panels, katana and wakizashi at hip, standing in Japanese zen garden, cherry blossoms falling, mist, NO European armour NO Viking helmet',
+    'viking warrior': 'Norse Viking warrior 9th century, iron chainmail shirt, round wooden shield with iron boss, iron nasal helmet (NO horns — historically inaccurate), bearded with braided hair, hand-forged axe, standing on rocky Norwegian fjord coastline, gray stormy sea, longship in background, NOT horned helmet (incorrect)',
+    'medieval knight': 'European medieval knight 14th century, full Gothic plate armour with heraldic surcoat, great helm with visor, longsword and heater shield with coat of arms, standing in stone castle courtyard, drawbridge visible, iron portcullis behind',
+
+    // ── SPACE & SCIENCE ─────────────────────────────────────────────────────
+    'nebula': 'Interstellar stellar nebula, billowing clouds of ionized hydrogen gas in deep magenta and electric blue, star-forming pillars, background of thousands of distant stars, Hubble Space Telescope quality, ultra detailed 8K astrophotography, scientifically accurate colours',
+    'black hole': 'Supermassive black hole accretion disk, glowing orange-white disk of superheated matter spiraling inward, gravitational lensing bending starlight around event horizon, Event Horizon Telescope style image, deep space background, scientifically accurate, based on real Messier 87 black hole photograph',
+    'mars landscape': 'Mars surface, rust-red rocky terrain, thin atmosphere pink sky with two small moons (Phobos and Deimos) visible, NASA rover tracks in ochre dust, Olympus Mons visible on horizon, scientifically accurate Mars colours, no water, barren',
   };
 
   const lowerPrompt = prompt.toLowerCase();
@@ -277,12 +301,34 @@ async function tryCloudflareFlux(prompt) {
   } catch (err) { console.warn('[Image] CloudflareFlux failed:', err.message); return null; }
 }
 
+// ── NEGATIVE PROMPT BUILDER ───────────────────────────────────────────────────
+function buildNegativePrompt(userPrompt) {
+  const lower = userPrompt.toLowerCase();
+  const negatives = ['blurry', 'low quality', 'distorted', 'ugly', 'watermark', 'text', 'logo'];
+
+  if (/\b(lagos|nigeria|nigerian|west africa|benin city|abuja|kano|ibadan|ph|port harcourt)\b/i.test(lower)) {
+    negatives.push(...['mountains', 'cruise ships', 'European architecture', 'Middle Eastern architecture', 'Indian architecture', 'NYC taxi', 'yellow cab', 'snow', 'desert', 'pyramids', 'Eiffel Tower', 'Big Ben', 'white skin', 'European faces', 'Asian faces', 'generic African stereotypes']);
+  }
+  if (/\b(lagos taxi|danfo|keke)\b/i.test(lower)) {
+    negatives.push(...['clean new car', 'NYC yellow cab', 'European taxi', 'modern highway', 'neon lights', 'spotless condition']);
+  }
+  if (/\b(benin|edo|oba|benin kingdom)\b/i.test(lower)) {
+    negatives.push(...['domes', 'minarets', 'Indian palace', 'European castle', 'colonial architecture', 'wrong flags', 'fantasy', 'sci-fi', 'grey skin', 'alien', 'metallic skin']);
+  }
+  if (/\b(warrior|samurai|viking|knight)\b/i.test(lower)) {
+    negatives.push(...['fantasy', 'sci-fi armor', 'horned helmet on viking (inaccurate)', 'modern weapons']);
+  }
+
+  return negatives.join(', ');
+}
+
 // ── PROVIDER 2: POLLINATIONS.AI (free, no key, returns URL directly) ─────────
 // Returns the URL directly — browser loads the image, avoids Vercel 60s timeout
-function getPollinationsUrl(prompt, seed) {
+function getPollinationsUrl(prompt, seed, negativePrompt) {
   const ep = encodeURIComponent(prompt.slice(0, 500));
+  const neg = negativePrompt ? '&negative=' + encodeURIComponent(negativePrompt.slice(0, 300)) : '';
   const s = seed || Math.floor(Math.random() * 999999);
-  return `https://image.pollinations.ai/prompt/${ep}?width=1024&height=1024&seed=${s}&model=flux&nologo=true&nofeed=true`;
+  return `https://image.pollinations.ai/prompt/${ep}?width=1024&height=1024&seed=${s}&model=flux&nologo=true&nofeed=true${neg}`;
 }
 
 // ── PROVIDER 3: STABLE HORDE (community GPUs, free) ──────────────────────────
@@ -387,19 +433,20 @@ module.exports = async (req, res) => {
     aiRewritten = await rewritePromptWithAI(userPrompt, GROQ_KEY);
   }
   const finalPrompt = aiRewritten || enhancePrompt(userPrompt);
+  const negativePrompt = buildNegativePrompt(userPrompt);
   if (referenceContext) console.log('[Image] Reference context injected:', referenceContext.slice(0, 100));
   console.log('[Image] Raw:', userPrompt.slice(0, 60), '| Final:', finalPrompt.slice(0, 80));
 
   // Handle visual-orchestrator requests
   if (url.includes('visual-orchestrator')) {
-    const polUrl = getPollinationsUrl(finalPrompt, null);
+    const polUrl = getPollinationsUrl(finalPrompt, null, negativePrompt);
     return res.status(200).json({ ok: true, visual: { imageUrl: polUrl, provider: 'pollinations', model: 'flux', title: userPrompt.slice(0, 60), latencyMs: Date.now() - startTime } });
   }
 
   // Handle video requests (cinematic image placeholder)
   if (url.includes('video')) {
     const videoPrompt = finalPrompt + ', cinematic shot, 16:9 widescreen, film still, dramatic lighting';
-    const polUrl = getPollinationsUrl(videoPrompt, null);
+    const polUrl = getPollinationsUrl(videoPrompt, null, negativePrompt);
     return res.status(200).json({ outputUrl: polUrl, videoUrl: polUrl, provider: 'pollinations', model: 'flux', latencyMs: Date.now() - startTime });
   }
 
@@ -412,7 +459,7 @@ module.exports = async (req, res) => {
   }
 
   // 2. Pollinations — return URL directly (browser loads image, no server timeout)
-  const polUrl = getPollinationsUrl(finalPrompt, bodyObj.seed);
+  const polUrl = getPollinationsUrl(finalPrompt, bodyObj.seed, negativePrompt);
   console.log('[Image] ✅ Pollinations URL');
   return res.status(200).json({ imageUrl: polUrl, provider: 'pollinations', model: 'flux', promptUsed: finalPrompt, latencyMs: Date.now() - startTime });
 

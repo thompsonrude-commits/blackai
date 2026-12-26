@@ -17,6 +17,44 @@ module.exports = async (req, res) => {
 
   const startTime = Date.now();
 
+  // Parse body for TTS detection (non-audio JSON requests)
+  const contentType = req.headers['content-type'] || '';
+  let body = {};
+  if (contentType.includes('application/json')) {
+    try {
+      const raw = await new Promise((resolve, reject) => {
+        let d = ''; req.on('data', c => { d += c.toString(); }); req.on('end', () => resolve(d)); req.on('error', reject);
+      });
+      body = JSON.parse(raw);
+    } catch (_) {}
+  }
+
+  // NaijaLLM TTS (Hausa, Igbo, Yoruba, Nigerian English, Pidgin)
+  const url = req.url || '';
+  if (url.includes('tts') || body.action === 'tts') {
+    const NAIJA_KEY = process.env.NAIJALLM_API_KEY || 'nlb_ELH2paadyznrI0YtAerkrpllJA7Scz3zxJbK2Hoo';
+    const text = body.text || body.input || '';
+    const voice = body.voice || 'en-NG-AbeolaNeural'; // Nigerian English default
+    const language = body.language || 'en-NG';
+
+    try {
+      const r = await fetch('https://api.naijallm.com/v1/audio/speech', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${NAIJA_KEY}` },
+        body: JSON.stringify({ model: 'naija-tts-1', input: text, voice, language }),
+        signal: AbortSignal.timeout(30000),
+      });
+      if (!r.ok) throw new Error('NaijaLLM TTS failed: ' + r.status);
+      const audioBuffer = Buffer.from(await r.arrayBuffer());
+      res.setHeader('Content-Type', 'audio/mpeg');
+      res.setHeader('Content-Length', audioBuffer.length);
+      return res.status(200).send(audioBuffer);
+    } catch (err) {
+      console.warn('[TTS] NaijaLLM failed:', err.message);
+      return res.status(503).json({ error: 'TTS unavailable', message: err.message });
+    }
+  }
+
   try {
     // Read raw body as buffer (audio file)
     const chunks = [];
