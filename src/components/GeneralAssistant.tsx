@@ -1649,7 +1649,7 @@ Use these meanings when the source contains these Edo phrases.`;
     if (userMessage && isSpreadsheetRequest(userMessage)) {
       messageToSend = `${userMessage}\n\nMANDATORY: Respond ONLY with a spreadsheet block. Choose column headers that are SPECIFIC and MEANINGFUL for this exact data (NOT generic "No/Name/Value/Score"). Example for herbs: ["No","Herb Name","Scientific Name","Traditional Use"]. Example for FIFA: ["Year","Host Country","Winner","Runner-Up","Goals Scored"]. Example for budget: ["Category","Item","Amount (₦)","Notes"]\n\`\`\`spreadsheet\n{"title":"[specific title]","headers":["relevant","headers","here"],"rows":[[1,"data","data","data"]]}\n\`\`\`\nInclude ALL data, minimum 10 rows.`;
     } else if (userMessage && isDocumentRequest(userMessage)) {
-      messageToSend = `${userMessage}\n\nMANDATORY: Respond ONLY with a document block containing the COMPLETE professional document:\n\`\`\`document\n{"title":"[title]","format":"word","content":"# [Title]\\n\\n[complete content with \\\\n for newlines]"}\n\`\`\``;
+      messageToSend = `${userMessage}\n\nMANDATORY: Respond ONLY with a document block. You MUST use the exact format below with the triple backticks — do NOT output raw JSON without the code fence:\n\`\`\`document\n{"title":"[title]","format":"word","content":"# [Title]\\n\\n[complete content with \\\\n for newlines]"}\n\`\`\`\nWrite the COMPLETE document content inside the block.`;
     }
 
     historyRef.current.push({ role: 'user', content: messageToSend });
@@ -1967,15 +1967,25 @@ Use these meanings when the source contains these Edo phrases.`;
                 const documentRegex = /```document\s*\n?([\s\S]*?)\n?```/i;
                 const docMatch = msg.content.match(documentRegex);
                 
+                // Also catch raw document JSON without code fence (AI sometimes skips the fence)
+                const rawDocMatch = !docMatch && msg.content.match(/^\s*\{"title"\s*:\s*"[^"]+"\s*,\s*"format"\s*:/);
+                
                 if (docMatch) {
                   try {
                     documentData = JSON.parse(docMatch[1].trim());
                     textContent = textContent.replace(documentRegex, '').trim();
                   } catch {
-                    // Fallback: treat as plain document
                     documentData = { title: 'Document', content: docMatch[1].trim() };
                     textContent = textContent.replace(documentRegex, '').trim();
                   }
+                } else if (rawDocMatch) {
+                  try {
+                    documentData = JSON.parse(msg.content.trim());
+                    textContent = '';
+                  } catch {
+                    // Not valid JSON, leave as text
+                  }
+                }
                 }
               }
 
