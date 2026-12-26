@@ -324,10 +324,12 @@ function buildNegativePrompt(userPrompt) {
 
 // ── PROVIDER 2: POLLINATIONS.AI (free, no key, returns URL directly) ─────────
 // Returns the URL directly — browser loads the image, avoids Vercel 60s timeout
+// ALWAYS uses a fresh random seed to prevent returning cached/existing real images
 function getPollinationsUrl(prompt, seed, negativePrompt) {
   const ep = encodeURIComponent(prompt.slice(0, 500));
+  // Always generate a fresh unique seed — prevents returning cached real images from the internet
+  const s = Math.floor(Math.random() * 9999999) + Date.now() % 100000;
   const neg = negativePrompt ? '&negative=' + encodeURIComponent(negativePrompt.slice(0, 300)) : '';
-  const s = seed || Math.floor(Math.random() * 999999);
   return `https://image.pollinations.ai/prompt/${ep}?width=1024&height=1024&seed=${s}&model=flux&nologo=true&nofeed=true${neg}`;
 }
 
@@ -420,14 +422,23 @@ module.exports = async (req, res) => {
     'beautiful African scenery'
   ).trim();
 
-  // AI prompt rewriting (DALL-E style) with reference image context
-  // Step 1: Get reference image descriptions from online sources
-  const referenceContext = await searchReferenceImages(userPrompt);
+  const lowerPrompt = userPrompt.toLowerCase();
 
-  // Step 2: AI prompt rewriting with reference context injected
+  // ── Detect creative/design requests — skip reference search for these ──────
+  // For flyers, logos, posters, banners, invitations: generate fresh, never reference
+  // real images from the internet (would pull existing designs with wrong branding/URLs)
+  const isCreativeDesign = /\b(flyer|poster|banner|logo|invitation|card|brochure|infographic|cover|thumbnail|billboard|advertisement|advert|ad design|social media post|instagram post|facebook post|design for|create a flyer|make a flyer|design a logo|business card)\b/i.test(lowerPrompt);
+
+  // AI prompt rewriting (DALL-E style) with reference image context
+  let referenceContext = null;
+  if (!isCreativeDesign) {
+    // Only search references for realistic/photographic requests, NOT creative designs
+    referenceContext = await searchReferenceImages(userPrompt);
+  }
+
+  // AI prompt rewriting with reference context injected
   let aiRewritten = null;
   if (referenceContext) {
-    // Inject reference context into the rewriter prompt
     aiRewritten = await rewritePromptWithAI(userPrompt + '\n\nREFERENCE CONTEXT (use these visual details):\n' + referenceContext, GROQ_KEY);
   } else {
     aiRewritten = await rewritePromptWithAI(userPrompt, GROQ_KEY);
