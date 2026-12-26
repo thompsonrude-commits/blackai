@@ -52,19 +52,33 @@ module.exports = async (req, res) => {
       };
     }
 
-    const systemPrompt = task === 'ocr'
-      ? 'You are an expert OCR system. Extract ALL visible text from the image exactly as it appears, preserving line breaks. Return only the extracted text with no commentary.'
-      : (prompt || 'Analyze this image in detail. Describe what you see, including any text, objects, people, scenes, products, labels, or other notable elements. Be thorough and specific.');
+    let systemPrompt;
+    let userTextPrompt;
 
-    const userContent = task === 'ocr'
-      ? [
-          { type: 'text', text: 'Extract all text from this image:' },
-          imageContent,
-        ]
-      : [
-          { type: 'text', text: typeof prompt === 'string' && prompt.length > 10 ? prompt : 'Analyze and describe this image in detail:' },
-          imageContent,
-        ];
+    switch (task) {
+      case 'ocr':
+        systemPrompt = 'You are an expert OCR system. Extract ALL visible text from the image exactly as it appears, preserving line breaks and formatting. Return only the extracted text with no commentary.';
+        userTextPrompt = 'Extract all text from this image:';
+        break;
+      case 'question':
+        systemPrompt = 'You are a helpful visual AI assistant. Answer the user\'s specific question about the image accurately and directly based on what you observe.';
+        userTextPrompt = typeof prompt === 'string' && prompt.length > 10 ? prompt : 'What do you see in this image?';
+        break;
+      case 'modify':
+        systemPrompt = 'You are a creative image consultant. The user wants to modify or transform an image. Analyze the current image, understand what they want changed, and produce a detailed, vivid image generation prompt describing the desired result. Format your response as: "IMAGE GENERATION PROMPT: [detailed prompt]" followed by a brief explanation of the changes.';
+        userTextPrompt = typeof prompt === 'string' && prompt.length > 10 ? prompt : 'Describe this image and suggest how to modify it:';
+        break;
+      case 'analyze':
+      default:
+        systemPrompt = 'You are an expert visual analyst. Analyze this image thoroughly. Focus on the main subject, describe objects, text, colors, composition, and any notable details. Be specific and comprehensive.';
+        userTextPrompt = typeof prompt === 'string' && prompt.length > 10 ? prompt : 'Analyze and describe this image in detail:';
+        break;
+    }
+
+    const userContent = [
+      { type: 'text', text: userTextPrompt },
+      imageContent,
+    ];
 
     // Try Groq vision models in order (current as of Oct 2026)
     // qwen/qwen3.8-27b supports vision (images up to 20 MB)

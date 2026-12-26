@@ -1484,10 +1484,20 @@ Extract COMPLETE and DETAILED information from any text, labels, or packaging vi
               }
             } else {
               // Vision: Analyze and describe
-              const result = await analyzeImageViaOrchestrator(
-                f.preview,
-                userMessage ? `User says: "${userMessage}". Answer their question about this image by focusing on the main subject/object.` : defaultVisionPrompt
-              );
+              const visionPrompt = userMessage 
+                ? `The user uploaded this image and says: "${userMessage}"
+
+Please:
+1. If they asked a question → answer it directly based on what you see
+2. If they asked to describe/analyze → give a detailed analysis
+3. If they asked to "modify", "edit", "change", "make it" → describe exactly what changes should be made and generate a text description suitable for image generation (since you cannot directly edit, suggest what to generate)
+4. If they asked about text in the image → extract and read all text
+5. If they asked to identify something → identify it precisely
+
+Focus on the main subject. Be specific, helpful, and direct.`
+                : defaultVisionPrompt;
+
+              const result = await analyzeImageViaOrchestrator(f.preview, visionPrompt);
               const resultText = sanitizeVisionResponse(result.text);
               setMessages(prev => { 
                 const updated = [...prev]; 
@@ -1509,8 +1519,16 @@ Extract COMPLETE and DETAILED information from any text, labels, or packaging vi
             setMessages(prev => prev.filter(m => !m.content?.startsWith('🔍 Analyzing image:')));
             setMessages(prev => [...prev, { role: 'model', content: friendlyError, timestamp: Date.now(), isNew: true }]);
           }
-        } else if (f.content) { contextParts.push(`[Attached file: ${f.name}]\n${f.content}`); }
-        else { contextParts.push(`[Attached: ${f.name}]`); }
+        } else if (f.content) {
+          const fileType = f.name.endsWith('.pdf') ? 'PDF document' 
+            : f.name.match(/\.(doc|docx)$/i) ? 'Word document'
+            : f.name.match(/\.(xls|xlsx|csv)$/i) ? 'spreadsheet'
+            : f.name.match(/\.(txt|md)$/i) ? 'text file'
+            : 'document';
+          contextParts.push(`[${fileType.toUpperCase()}: ${f.name}]\n\nFULL CONTENT:\n${f.content}\n\n[END OF ${f.name}]`);
+        } else {
+          contextParts.push(`[File attached: ${f.name} — content could not be extracted automatically. Tell the user this specific file type (${f.type}) needs to be in a readable format like PDF, TXT, CSV, or DOCX.]`);
+        }
       }
       fileContext = contextParts.length > 0 ? '\n\n' + contextParts.join('\n\n') : '';
     }
@@ -1650,6 +1668,10 @@ Use these meanings when the source contains these Edo phrases.`;
       messageToSend = `${userMessage}\n\nMANDATORY: Respond ONLY with a spreadsheet block. Choose column headers that are SPECIFIC and MEANINGFUL for this exact data (NOT generic "No/Name/Value/Score"). Example for herbs: ["No","Herb Name","Scientific Name","Traditional Use"]. Example for FIFA: ["Year","Host Country","Winner","Runner-Up","Goals Scored"]. Example for budget: ["Category","Item","Amount (₦)","Notes"]\n\`\`\`spreadsheet\n{"title":"[specific title]","headers":["relevant","headers","here"],"rows":[[1,"data","data","data"]]}\n\`\`\`\nInclude ALL data, minimum 10 rows.`;
     } else if (userMessage && isDocumentRequest(userMessage)) {
       messageToSend = `${userMessage}\n\nMANDATORY: Respond ONLY with a document block. You MUST use the exact format below with the triple backticks — do NOT output raw JSON without the code fence:\n\`\`\`document\n{"title":"[title]","format":"word","content":"# [Title]\\n\\n[complete content with \\\\n for newlines]"}\n\`\`\`\nWrite the COMPLETE document content inside the block.`;
+    } else if (fileContext && userMessage) {
+      messageToSend = `The user has attached the following file(s):\n${fileContext}\n\nUser's request: ${userMessage}\n\nPlease analyze/process the attached content and respond to the user's request directly and helpfully.`;
+    } else if (fileContext && !userMessage) {
+      messageToSend = `The user has attached the following file(s):\n${fileContext}\n\nPlease summarize and analyze this content. What are the key points, data, or information contained in this file?`;
     }
 
     historyRef.current.push({ role: 'user', content: messageToSend });
@@ -1968,7 +1990,10 @@ Use these meanings when the source contains these Edo phrases.`;
                 const docMatch = msg.content.match(documentRegex);
                 
                 // Also catch raw document JSON without code fence (AI sometimes skips the fence)
-                const rawDocMatch = !docMatch && msg.content.match(/^\s*\{"title"\s*:\s*"[^"]+"\s*,\s*"format"\s*:/);
+                const rawDocMatch = !docMatch && (
+                  msg.content.match(/^\s*\{"title"\s*:\s*"[^"]+"\s*,\s*"format"\s*:/) ||
+                  msg.content.match(/^\s*document\s+\{"title"\s*:/i)
+                );
                 
                 if (docMatch) {
                   try {
@@ -1980,12 +2005,14 @@ Use these meanings when the source contains these Edo phrases.`;
                   }
                 } else if (rawDocMatch) {
                   try {
-                    documentData = JSON.parse(msg.content.trim());
+                    const jsonStr = msg.content.trim().startsWith('document ') 
+                      ? msg.content.trim().slice('document '.length).trim()
+                      : msg.content.trim();
+                    documentData = JSON.parse(jsonStr);
                     textContent = '';
                   } catch {
                     // Not valid JSON, leave as text
                   }
-                }
                 }
               }
 
