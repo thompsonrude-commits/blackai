@@ -141,38 +141,36 @@ async function searchReferenceImages(prompt) {
     if (topicMap[topic]) descriptions.push('Photography style reference: ' + topicMap[topic]);
   }
 
-  // 4. TAVILY SEARCH — for very specific topics (persons, events, brands, trending)
+  // 4. TAVILY SEARCH — runs for ALL prompts universally (any subject worldwide)
   const TAVILY_KEY = process.env.TAVILY_API_KEY || process.env.TAVILY_KEY;
-  const needsTavilySearch = isCultural || isArt || isTech || isSpace ||
-    /\b(celebrity|brand|logo|character|superhero|historical figure|famous)\b/i.test(lower);
-
-  if (needsTavilySearch && TAVILY_KEY) {
-    try {
-      const r = await fetch('https://api.tavily.com/search', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${TAVILY_KEY}` },
-        body: JSON.stringify({
-          query: `visual description appearance ${prompt}`,
-          search_depth: 'basic',
-          max_results: 3,
-          include_answer: true,
-        }),
-        signal: AbortSignal.timeout(6000),
-      });
-      if (r.ok) {
-        const d = await r.json();
-        if (d.answer && d.answer.length > 20) {
-          descriptions.push('Online reference: ' + d.answer.slice(0, 200));
-        } else {
-          const snippets = (d.results || [])
-            .map(r => r.content?.slice(0, 100))
-            .filter(Boolean)
-            .slice(0, 2);
-          if (snippets.length) descriptions.push('Online visual reference: ' + snippets.join('. '));
-        }
+  try {
+    const tavilyHeaders = TAVILY_KEY
+      ? { 'Content-Type': 'application/json', 'Authorization': `Bearer ${TAVILY_KEY}` }
+      : { 'Content-Type': 'application/json', 'X-Tavily-Access-Mode': 'keyless' };
+    const r = await fetch('https://api.tavily.com/search', {
+      method: 'POST',
+      headers: tavilyHeaders,
+      body: JSON.stringify({
+        query: `visual appearance description photograph of ${prompt}`,
+        search_depth: 'basic',
+        max_results: 3,
+        include_answer: true,
+      }),
+      signal: AbortSignal.timeout(5000),
+    });
+    if (r.ok) {
+      const d = await r.json();
+      if (d.answer && d.answer.length > 20) {
+        descriptions.push('Online visual reference: ' + d.answer.slice(0, 300));
+      } else {
+        const snippets = (d.results || [])
+          .map(res => res.content?.slice(0, 150))
+          .filter(Boolean)
+          .slice(0, 2);
+        if (snippets.length) descriptions.push('Online reference: ' + snippets.join('. '));
       }
-    } catch (e) { /* silent fail */ }
-  }
+    }
+  } catch (e) { console.warn('[Image] Tavily ref:', e.message); }
 
   // 5. DOMAIN-SPECIFIC KNOWLEDGE BASE (built-in, instant, no API needed)
   const knowledgeBase = {
