@@ -829,7 +829,7 @@ function ImageBubble({ url, originalContent, prompt, imgType, label, onImageRead
   const displaySrc = upscaledSrc || finalSrc || imgSrc;
 
   return (
-    <div className="max-w-[92%] rounded-2xl overflow-hidden border border-[#00ff88]/30 shadow-lg bg-[#0a0a0a]">
+    <div className="max-w-[480px] rounded-2xl overflow-hidden border border-[#00ff88]/30 shadow-lg bg-[#0a0a0a]">
       {(status === 'generating' || status === 'loading') && <CinematicImageLoader prompt={prompt} progress={progress} provider={providerLabel} />}
       {imgSrc && <img src={imgSrc} alt={prompt} className="hidden" onLoad={handleImgLoad} onError={handleImgError} />}
       {status === 'loaded' && displaySrc && <img src={displaySrc} alt={prompt} className="w-full h-auto block" />}

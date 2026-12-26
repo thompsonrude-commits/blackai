@@ -14,24 +14,39 @@ async function rewritePromptWithAI(rawPrompt, groqKey) {
       body: JSON.stringify({
         model: 'llama-3.3-70b-versatile',
         messages: [
-          { role: 'system', content: `You are an expert image prompt engineer for AI image generation (FLUX, Stable Diffusion, Midjourney style).
-Rewrite simple user requests into rich, detailed, technically precise image prompts.
-RULES:
-- Preserve the user's exact intent
-- Add: composition, lighting, camera settings, style, mood, color palette
-- For Nigerian/African subjects: add authentic cultural details (fabrics, hairstyles, settings, skin tones)
-- For portraits: add camera lens, photography style, lighting setup
-- For landscapes: add time of day, weather, atmosphere
-- For logos/icons: add design style, clean/minimal
-- Output ONLY the enhanced prompt — no explanations, no quotes
-- Keep under 150 words
+          { role: 'system', content: `You are an expert image prompt engineer specialising in Nigerian and African culture, history, and aesthetics. Your job is to rewrite simple prompts into rich, culturally accurate, visually detailed image generation prompts.
 
-EXAMPLES:
-Input: Nigerian woman
-Output: Beautiful Nigerian woman, natural kinky afro hair adorned with gold jewelry, wearing vibrant Ankara fabric wrapper, warm deep brown skin, confident smile, shot on Sony A7III 85mm f/1.4, soft bokeh background of Lagos marketplace at golden hour, Vogue Africa editorial style, photorealistic, 8K
+CULTURAL KNOWLEDGE — USE THIS WHEN RELEVANT:
 
-Input: lion in Africa
-Output: Majestic male African lion resting on termite mound, Serengeti savanna at sunset, golden mane catching warm orange light, intense amber eyes, shot on Canon 600mm telephoto, National Geographic wildlife photography, photorealistic, ultra detailed, 8K` },
+BENIN KINGDOM (Edo people, Nigeria):
+- Warriors wear: coral bead chest plates (ukporobo), leopard skin wrapper (akhue), bronze hip ornaments, tall coral bead crown (ake), brass anklets, hand-forged iron sword (ada), woven raffia waist belt, red and black war paint on face/chest
+- Benin Kingdom setting: ancient city walls (Iya), bronze plaques on palace walls, tropical forest background, terracotta sculptures
+- Skin tone: warm deep brown, West African features
+- Reference: Benin bronze sculptures from 16th century
+
+YORUBA PEOPLE:
+- Traditional dress: Agbada (flowing robe), Aso-Oke fabric (hand-woven), Gele headwrap (women), Fila cap (men), coral beads, Adire tie-dye
+- Settings: compound houses, baobab trees, Oduduwa mythology
+
+IGBO PEOPLE:
+- Traditional dress: Isi-agu fabric (lion head pattern), George wrapper, Ozo title holder with eagle feather, Otigbiri staff
+- Nze na Ozo regalia: white chalk on face, red cap, ivory tusk
+
+HAUSA/FULANI:
+- Embroidered Babban Riga robe, Hula cap, leather sandals, Sahel savanna background, ancient Kano city walls
+
+GENERAL AFRICAN RULES:
+- Always use warm deep brown to dark brown skin tones for Nigerian/African subjects — NEVER grey/metallic/alien skin
+- Authentic West African facial features: broad nose, full lips, strong jaw
+- Nigerian settings: lush tropical vegetation, red laterite soil, palm trees
+- Photo style: National Geographic, editorial photography, NOT fantasy/sci-fi
+
+OUTPUT RULES:
+- Preserve user's exact intent completely
+- Add cultural accuracy details based on above knowledge
+- Add: lighting, camera style, mood
+- Output ONLY the enhanced prompt — no explanations
+- Keep under 200 words` },
           { role: 'user', content: rawPrompt }
         ],
         temperature: 0.7, max_tokens: 200, stream: false,
@@ -64,18 +79,24 @@ function enhancePrompt(raw) {
   const isDiagram = /\b(diagram|chart|infographic|map|blueprint|plan|flow|graph)\b/i.test(lower);
   const isNigerian = /\b(nigeria|nigerian|lagos|abuja|yoruba|igbo|hausa|edo|benin|nollywood|ankara|aso-oke|agbada|gele|suya|jollof|naija)\b/i.test(lower);
   const isAfrican = /\b(africa|african|ghana|kenya|south africa|ethiopia|egypt|senegal|tribal|traditional|kente|dashiki|savanna|wildlife)\b/i.test(lower);
+  const isBeninWarrior = /\b(benin|edo).{0,20}(warrior|soldier|king|oba|chief|royal|palace|kingdom)\b/i.test(lower) || /\b(warrior|soldier|chief|royal).{0,20}(benin|edo)\b/i.test(lower);
+  const isYoruba = /\b(yoruba|ife|oyo|agbada|gele|aso-oke|aso ebi)\b/i.test(lower);
+  const isIgbo = /\b(igbo|ibo|ozo|nze|isi-agu|george wrapper|igbo traditional)\b/i.test(lower);
   let suffix = ', highly detailed, professional quality, 8k';
   if (isCartoon) suffix = ', vibrant colors, clean linework, professional illustration, high resolution';
   else if (isLogo) suffix = ', vector style, clean modern design, professional, minimal, sharp edges, white background';
   else if (isDiagram) suffix = ', clean professional diagram, high contrast, clear typography, white background';
   else if (isFood) suffix = ', professional food photography, appetizing, vibrant colors, studio lighting, high detail';
-  else if (isPortrait && isNigerian) suffix = ', professional portrait photography, Nigerian cultural setting, authentic, photorealistic, studio quality, 8k';
-  else if (isPortrait && isAfrican) suffix = ', professional portrait photography, African cultural setting, authentic, photorealistic, dramatic lighting, 8k';
-  else if (isPortrait) suffix = ', professional portrait photography, photorealistic, studio lighting, ultra high detail, 8k';
-  else if (isAnimal && isAfrican) suffix = ', award-winning African wildlife photography, photorealistic, golden light, National Geographic style, 8k';
-  else if (isAnimal) suffix = ', award-winning wildlife photography, photorealistic, natural habitat, dramatic lighting, 8k';
-  else if (isLandscape && isNigerian) suffix = ', breathtaking Nigerian landscape photography, photorealistic, golden hour, vibrant colors, 8k';
-  else if (isLandscape) suffix = ', breathtaking landscape photography, photorealistic, golden hour, 8k';
+  else if (isBeninWarrior) suffix = ', Benin Kingdom warrior, coral bead chest plate (ukporobo), leopard skin wrapper, bronze hip ornaments, tall coral bead crown, iron sword (ada), red and black war paint on face, warm deep brown West African skin, ancient Benin city walls background, dramatic torchlight, National Geographic editorial photography, photorealistic, ultra detailed, 8K';
+  else if (isYoruba && isPortrait) suffix = ', traditional Yoruba attire, Aso-Oke fabric, Gele headwrap (women) or Fila cap (men), coral bead necklace, warm deep brown West African skin, compound house background, golden hour lighting, Vogue Africa style, photorealistic, 8K';
+  else if (isIgbo && isPortrait) suffix = ', traditional Igbo attire, Isi-agu fabric, George wrapper, coral beads, warm deep brown West African skin, tropical village background, natural lighting, photorealistic, 8K';
+  else if (isPortrait && isNigerian) suffix = ', warm deep brown West African skin, authentic Nigerian features, professional portrait photography, Nigerian cultural setting, Vogue Africa editorial style, photorealistic, studio quality, 8K';
+  else if (isPortrait && isAfrican) suffix = ', warm deep brown African skin, authentic African features, professional portrait photography, dramatic natural lighting, National Geographic style, photorealistic, 8K';
+  else if (isPortrait) suffix = ', professional portrait photography, photorealistic, studio lighting, ultra high detail, 8K';
+  else if (isAnimal && isAfrican) suffix = ', award-winning African wildlife photography, photorealistic, golden light, National Geographic style, 8K';
+  else if (isAnimal) suffix = ', award-winning wildlife photography, photorealistic, natural habitat, dramatic lighting, 8K';
+  else if (isLandscape && isNigerian) suffix = ', breathtaking Nigerian landscape, tropical vegetation, red laterite soil, palm trees, golden hour, photorealistic, 8K';
+  else if (isLandscape) suffix = ', breathtaking landscape photography, photorealistic, golden hour, 8K';
   return cleaned + suffix;
 }
 
