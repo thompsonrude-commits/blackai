@@ -65,6 +65,161 @@ OUTPUT RULES:
   }
 }
 
+// ── REFERENCE IMAGE SEARCH ────────────────────────────────────────────────
+// Searches Wikimedia Commons, Unsplash, and Tavily for real reference images
+// Extracts visual descriptions to ground the AI prompt in reality
+async function searchReferenceImages(prompt) {
+  const lower = prompt.toLowerCase();
+  const descriptions = [];
+
+  // Detect what category the prompt is — determines which APIs to call
+  const isCultural = /\b(benin|edo|yoruba|igbo|hausa|fulani|akan|zulu|maasai|ashanti|kente|ankara|traditional|tribal|kingdom|empire|chief|oba|king|queen|warrior|palace|mask|bronze|sculpture|artifact|festival|ceremony|ritual|attire|regalia|crown|throne)\b/i.test(lower);
+  const isWildlife = /\b(lion|elephant|giraffe|zebra|cheetah|leopard|gorilla|chimpanzee|rhino|hippo|buffalo|wildebeest|flamingo|eagle|parrot|crocodile|python|wildlife|safari|savanna|serengeti|kruger|maasai mara)\b/i.test(lower);
+  const isLandscape = /\b(mountain|waterfall|lake|river|ocean|beach|forest|desert|canyon|valley|island|sunset|sunrise|aurora|volcano|glacier|cliff|cave|jungle|rainforest)\b/i.test(lower);
+  const isFood = /\b(jollof|suya|egusi|pounded yam|pepper soup|fufu|eba|akara|moi moi|banga|ofe|ogbono|owambe|shawarma|burger|pizza|sushi|ramen|curry|biryani|paella|tapas|croissant|macaron)\b/i.test(lower);
+  const isArchitecture = /\b(mosque|church|cathedral|temple|palace|castle|tower|bridge|skyscraper|market|stadium|museum|monument|pyramid|ruins|fortress|arch|dome|minaret)\b/i.test(lower);
+  const isPerson = /\b(person|man|woman|boy|girl|child|baby|king|queen|president|warrior|soldier|chef|doctor|teacher|student|artist|musician|athlete|dancer|model|portrait|face|character)\b/i.test(lower);
+  const isFashion = /\b(fashion|dress|gown|suit|outfit|clothing|fabric|textile|design|couture|runway|model|style|wear|costume|uniform)\b/i.test(lower);
+  const isArt = /\b(painting|sculpture|artwork|mural|graffiti|illustration|sketch|drawing|watercolor|oil painting|digital art|abstract|surreal|impressionist|cubist|renaissance)\b/i.test(lower);
+  const isSpace = /\b(space|galaxy|nebula|star|planet|moon|sun|asteroid|comet|black hole|universe|cosmos|milky way|constellation|supernova|astronaut)\b/i.test(lower);
+  const isTech = /\b(robot|cyborg|ai|artificial intelligence|machine|computer|circuit|futuristic|cyberpunk|neon city|hologram|spaceship|drone|technology)\b/i.test(lower);
+  const isNature = /\b(flower|tree|garden|plant|leaf|butterfly|bee|mushroom|coral|underwater|ocean floor|tide pool|spring|autumn|winter|cherry blossom|lotus)\b/i.test(lower);
+
+  // 1. WIKIMEDIA COMMONS — best for cultural, historical, wildlife, landmarks
+  if (isCultural || isWildlife || isArchitecture || isArt) {
+    try {
+      const searchTerm = encodeURIComponent(prompt.slice(0, 60));
+      const r = await fetch(
+        `https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${searchTerm}&srnamespace=6&srlimit=3&format=json&origin=*`,
+        { signal: AbortSignal.timeout(5000) }
+      );
+      if (r.ok) {
+        const d = await r.json();
+        const snippets = (d.query?.search || [])
+          .map(s => s.snippet.replace(/<[^>]+>/g, '').trim())
+          .filter(s => s.length > 20);
+        if (snippets.length) {
+          descriptions.push('Reference visual details from Wikipedia: ' + snippets.slice(0, 2).join('. '));
+        }
+      }
+    } catch (e) { /* silent fail */ }
+  }
+
+  // 2. WIKIMEDIA COMMONS IMAGE SEARCH — get actual image descriptions
+  if (isCultural || isWildlife || isLandscape || isArchitecture) {
+    try {
+      const searchTerm = encodeURIComponent(prompt.slice(0, 50));
+      const r = await fetch(
+        `https://commons.wikimedia.org/w/api.php?action=query&list=search&srsearch=${searchTerm}&srnamespace=6&srlimit=5&srprop=snippet|titlesnippet&format=json&origin=*`,
+        { signal: AbortSignal.timeout(5000) }
+      );
+      if (r.ok) {
+        const d = await r.json();
+        const imgDescriptions = (d.query?.search || [])
+          .map(s => s.snippet.replace(/<[^>]+>/g, '').trim())
+          .filter(s => s.length > 15)
+          .slice(0, 3);
+        if (imgDescriptions.length) {
+          descriptions.push('Wikimedia image details: ' + imgDescriptions.join('. '));
+        }
+      }
+    } catch (e) { /* silent fail */ }
+  }
+
+  // 3. UNSPLASH SOURCE — get visual style keywords for the topic
+  if (isWildlife || isLandscape || isNature || isPerson || isFood || isArchitecture) {
+    const topicMap = {
+      wildlife: 'dramatic wildlife photography, natural habitat, golden hour, National Geographic style',
+      landscape: 'breathtaking landscape, golden hour, wide angle, National Geographic style',
+      nature: 'macro photography, natural lighting, vivid colors, botanical illustration style',
+      food: 'professional food photography, studio lighting, shallow depth of field, appetizing',
+      architecture: 'architectural photography, golden hour, dramatic shadows, editorial style',
+      person: 'professional portrait, studio lighting, editorial photography, Vogue style',
+      fashion: 'fashion editorial, runway photography, Vogue magazine style, dramatic lighting',
+    };
+    const topic = isWildlife ? 'wildlife' : isLandscape ? 'landscape' : isNature ? 'nature' : isFood ? 'food' : isArchitecture ? 'architecture' : isPerson ? 'person' : 'fashion';
+    if (topicMap[topic]) descriptions.push('Photography style reference: ' + topicMap[topic]);
+  }
+
+  // 4. TAVILY SEARCH — for very specific topics (persons, events, brands, trending)
+  const TAVILY_KEY = process.env.TAVILY_API_KEY || process.env.TAVILY_KEY;
+  const needsTavilySearch = isCultural || isArt || isTech || isSpace ||
+    /\b(celebrity|brand|logo|character|superhero|historical figure|famous)\b/i.test(lower);
+
+  if (needsTavilySearch && TAVILY_KEY) {
+    try {
+      const r = await fetch('https://api.tavily.com/search', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${TAVILY_KEY}` },
+        body: JSON.stringify({
+          query: `visual description appearance ${prompt}`,
+          search_depth: 'basic',
+          max_results: 3,
+          include_answer: true,
+        }),
+        signal: AbortSignal.timeout(6000),
+      });
+      if (r.ok) {
+        const d = await r.json();
+        if (d.answer && d.answer.length > 20) {
+          descriptions.push('Online reference: ' + d.answer.slice(0, 200));
+        } else {
+          const snippets = (d.results || [])
+            .map(r => r.content?.slice(0, 100))
+            .filter(Boolean)
+            .slice(0, 2);
+          if (snippets.length) descriptions.push('Online visual reference: ' + snippets.join('. '));
+        }
+      }
+    } catch (e) { /* silent fail */ }
+  }
+
+  // 5. DOMAIN-SPECIFIC KNOWLEDGE BASE (built-in, instant, no API needed)
+  const knowledgeBase = {
+    'benin kingdom warrior': 'coral bead chest plate (ukporobo), leopard skin wrapper (akhue), bronze hip ornaments, tall coral bead crown (ake), brass anklets, hand-forged iron sword (ada), woven raffia waist belt, red and black war paint, ancient city walls (Iya) background, tropical forest',
+    'benin oba': 'full coral bead regalia from head to toe, tall coral bead crown, coral bead necklace stacked to chin, coral bead wristbands, leopard tooth necklace, royal scepter, seated on carved wooden throne, Benin palace courtyard',
+    'yoruba traditional': 'hand-woven Aso-Oke fabric in indigo/gold/red, Gele headwrap (women) or Fila cap (men), coral and gold bead jewelry, Adire tie-dye patterns, Yoruba compound house background',
+    'igbo traditional': 'Isi-agu fabric with lion head pattern, George wrapper for women, red cap with eagle feather (Ozo title holder), Otigbiri staff, coral beads, palm tree background',
+    'hausa traditional': 'embroidered Babban Riga flowing robe, Hula cap, leather sandals, ancient Kano city walls background, Sahel savanna, camel in distance',
+    'fulani woman': 'elaborate braided hair with amber beads, face with traditional lip tattoo (kohl), silver coin jewelry, embroidered blouse, cattle in background, Sahel landscape',
+    'yoruba festival': 'Egungun masquerade elaborate costume with layered colorful fabric, crowd of onlookers, drumming, festival atmosphere, tropical setting',
+    'samurai': 'full Edo period samurai armor (tosei-gusoku), intricate lacquered chest plate, kabuto helmet with maedate crest, katana and wakizashi at hip, Japanese garden or battlefield background, cherry blossoms',
+    'viking warrior': 'chainmail armor, round shield with iron boss, iron helmet (no horns — historically accurate), bearded, Norse longship in harbor background, gray stormy sea',
+    'medieval knight': 'full plate armor with heraldic symbols, great helm, longsword, shield with coat of arms, castle battlements background, cobblestone courtyard',
+    'ancient egyptian': 'white linen kilt, golden collar (wesekh), kohl eye makeup, blue and gold headdress, hieroglyphic stone columns, desert and pyramid background, Nile river',
+    'roman gladiator': 'leather subarmalis chest guard, manica arm guard, galea helmet with crest, gladius short sword, oval scutum shield, Colosseum sand arena background, roaring crowd',
+    'maasai warrior': 'red shuka cloth wrap, ochre-dyed braided hair, jumping (adumu), beaded collar jewelry, long staff, East African savanna, Mount Kilimanjaro background',
+    'geisha': 'elaborate white face makeup with red lips, black wig with kanzashi ornaments, ornate silk kimono with obi sash, wooden geta sandals, Japanese tea house garden, cherry blossoms',
+    'lion pride': 'African lion pride on golden savanna, cubs playing, lionesses resting in acacia shade, dominant male with thick mane, Mount Kilimanjaro on horizon, golden hour light',
+    'elephant herd': 'African elephant family crossing river, matriarch leading, calves swimming, dramatic clouds, Amboseli National Park setting, dust swirling, Mount Kilimanjaro background',
+    'gorilla': 'mountain gorilla silverback in dense Bwindi forest, intense amber eyes, chest-pounding display, lush green vegetation, misty Rwanda mountain forest',
+    'jollof rice': 'steaming Nigerian party jollof rice, smoky tomato base, vibrant orange-red color, whole peppers, served with fried plantain and grilled chicken, overhead shot on rustic wooden table, natural window light',
+    'suya': 'grilled Nigerian suya beef skewers, spiced with yaji pepper mix, served on newspaper, with sliced onions and tomatoes, street food atmosphere, smoke and flame visible, night market setting',
+    'pounded yam and egusi': 'smooth white pounded yam with palm-orange egusi soup, stockfish and beef visible, traditional clay pot, wooden pestle nearby, earthy kitchen setting',
+    'sushi platter': 'artisanal Japanese sushi platter, nigiri and maki rolls, salmon roe, pickled ginger, wasabi, ceramic plate on dark wood, soft side lighting, restaurant quality',
+    'french cuisine': 'refined French cuisine, sauce reduction, micro herbs garnish, fine dining plating, white porcelain plate, candlelit restaurant ambiance',
+    'lagos skyline': 'Lagos Nigeria skyline at sunset, Victoria Island skyscrapers reflected in Lagos Lagoon, golden hour, motorboats on water, Third Mainland Bridge in distance, dramatic clouds',
+    'benin city': 'Benin City Nigeria, historic city walls (Iya), ancient moat, tropical forest, traditional compound houses with red laterite soil, palm trees, spiritual shrines',
+    'nigerian village': 'traditional Nigerian village, mud brick compound walls, children playing in red laterite courtyard, palm trees, tropical vegetation, women in colorful Ankara fabric',
+    'nebula': 'stunning interstellar nebula, swirling clouds of ionized gas in deep magenta and electric blue, star-forming regions, Hubble Space Telescope quality, ultra detailed, 8K',
+    'black hole': 'supermassive black hole with accretion disk, Event Horizon Telescope style, glowing orange ring, gravitational lensing bending light, deep space background, scientifically accurate',
+    'cyberpunk city': 'cyberpunk megacity, neon signs in Japanese and English, rain-slicked streets reflecting neon, flying cars, holographic advertisements, dystopian atmosphere, Blade Runner aesthetic',
+    'great mosque of djenne': 'Great Mosque of Djenné Mali, largest mud brick building in world, distinctive wooden toron poles, annual plastering festival, blue sky, West African architecture',
+    'nigerian mosque': 'ornate Nigerian mosque, minaret, Islamic geometric patterns, tropical setting, prayer time, golden light',
+    'nigerian church': 'modern Nigerian megachurch exterior, large congregation, vibrant colors, tropical garden, blue sky',
+  };
+
+  const lowerPrompt = prompt.toLowerCase();
+  for (const [key, value] of Object.entries(knowledgeBase)) {
+    if (lowerPrompt.includes(key) || key.split(' ').every(w => lowerPrompt.includes(w))) {
+      descriptions.push('Cultural visual reference: ' + value);
+      break;
+    }
+  }
+
+  return descriptions.length > 0 ? descriptions.join('\n') : null;
+}
+
 // ── SMART PROMPT ENHANCEMENT (rule-based fallback) ───────────────────────────
 function enhancePrompt(raw) {
   const cleaned = (raw || 'beautiful African scenery').trim();
@@ -221,9 +376,20 @@ module.exports = async (req, res) => {
     'beautiful African scenery'
   ).trim();
 
-  // AI prompt rewriting (DALL-E style)
-  const aiRewritten = await rewritePromptWithAI(userPrompt, GROQ_KEY);
+  // AI prompt rewriting (DALL-E style) with reference image context
+  // Step 1: Get reference image descriptions from online sources
+  const referenceContext = await searchReferenceImages(userPrompt);
+
+  // Step 2: AI prompt rewriting with reference context injected
+  let aiRewritten = null;
+  if (referenceContext) {
+    // Inject reference context into the rewriter prompt
+    aiRewritten = await rewritePromptWithAI(userPrompt + '\n\nREFERENCE CONTEXT (use these visual details):\n' + referenceContext, GROQ_KEY);
+  } else {
+    aiRewritten = await rewritePromptWithAI(userPrompt, GROQ_KEY);
+  }
   const finalPrompt = aiRewritten || enhancePrompt(userPrompt);
+  if (referenceContext) console.log('[Image] Reference context injected:', referenceContext.slice(0, 100));
   console.log('[Image] Raw:', userPrompt.slice(0, 60), '| Final:', finalPrompt.slice(0, 80));
 
   // Handle visual-orchestrator requests
