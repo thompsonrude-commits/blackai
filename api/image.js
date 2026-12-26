@@ -47,6 +47,7 @@ OUTPUT RULES:
 - Add: lighting, camera style, mood
 - Output ONLY the enhanced prompt — no explanations
 - Keep under 200 words
+- ALWAYS end prompt with quality boosters: photorealistic, natural lighting, sharp focus, high resolution, 8K, NOT embossed, NOT relief sculpture, NOT 3D render (unless requested), natural photograph style
 - NEVER copy or reproduce any existing real design, logo, or image found in reference — use references for style/color inspiration only, always create something original` },
           { role: 'user', content: rawPrompt }
         ],
@@ -278,34 +279,61 @@ function enhancePrompt(raw) {
   return cleaned + suffix;
 }
 
-// ── PROVIDER 1: CLOUDFLARE WORKERS AI (FLUX.1 schnell — 173 free/day) ────────
+// ── PROVIDER 1: CLOUDFLARE WORKERS AI (FLUX.2 — higher quality) ──────────────
+// Uses FLUX.2 models via multipart form — dramatically better quality than FLUX.1 schnell
 async function tryCloudflareFlux(prompt) {
   const CF_ACCOUNT = process.env.CLOUDFLARE_ACCOUNT_ID;
   const CF_TOKEN = process.env.CLOUDFLARE_API_TOKEN;
   if (!CF_ACCOUNT || !CF_TOKEN) return null;
-  try {
-    const r = await fetch(
-      `https://api.cloudflare.com/client/v4/accounts/${CF_ACCOUNT}/ai/run/@cf/black-forest-labs/flux-1-schnell`,
-      {
-        method: 'POST',
-        headers: { 'Authorization': `Bearer ${CF_TOKEN}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ prompt }),
-        signal: AbortSignal.timeout(50000),
+
+  // Try models in quality order: FLUX.2 Dev > FLUX.2 Klein 9B > FLUX.1 schnell fallback
+  const models = [
+    '@cf/black-forest-labs/flux-2-dev',
+    '@cf/black-forest-labs/flux-2-klein-9b',
+    '@cf/black-forest-labs/flux-1-schnell',
+  ];
+
+  for (const model of models) {
+    try {
+      let body, headers;
+      if (model.includes('flux-2')) {
+        // FLUX.2 requires multipart form data
+        const form = new FormData();
+        form.append('prompt', prompt);
+        body = form;
+        headers = { 'Authorization': `Bearer ${CF_TOKEN}` };
+      } else {
+        // FLUX.1 schnell uses JSON
+        body = JSON.stringify({ prompt });
+        headers = { 'Authorization': `Bearer ${CF_TOKEN}`, 'Content-Type': 'application/json' };
       }
-    );
-    const text = await r.text();
-    if (!r.ok) { console.warn('[Image] CF status:', r.status, text.slice(0, 100)); return null; }
-    const d = JSON.parse(text);
-    const b64 = d.result?.image;
-    if (!b64) return null;
-    return `data:image/jpeg;base64,${b64}`;
-  } catch (err) { console.warn('[Image] CloudflareFlux failed:', err.message); return null; }
+
+      const r = await fetch(
+        `https://api.cloudflare.com/client/v4/accounts/${CF_ACCOUNT}/ai/run/${model}`,
+        { method: 'POST', headers, body, signal: AbortSignal.timeout(55000) }
+      );
+      const text = await r.text();
+      if (!r.ok) { console.warn(`[Image] CF ${model}:`, r.status, text.slice(0, 80)); continue; }
+      const d = JSON.parse(text);
+      const b64 = d.result?.image;
+      if (!b64) continue;
+      console.log(`[Image] ✅ Cloudflare ${model.split('/').pop()}`);
+      return `data:image/jpeg;base64,${b64}`;
+    } catch (err) { console.warn(`[Image] CF ${model} failed:`, err.message); }
+  }
+  return null;
 }
 
 // ── NEGATIVE PROMPT BUILDER ───────────────────────────────────────────────────
 function buildNegativePrompt(userPrompt, isCreativeDesign) {
   const lower = userPrompt.toLowerCase();
   const negatives = ['blurry', 'low quality', 'distorted', 'ugly', 'watermark', 'low resolution'];
+
+  // Only block embossed/relief look when user did NOT ask for it
+  const userWantsEmbossed = /\b(emboss|relief|engrav|sculpt|carv|bas.relief|stamp|coin|medal|raised|3d text|metallic text)\b/i.test(lower);
+  if (!userWantsEmbossed) {
+    negatives.push(...['embossed', 'relief sculpture', 'engraving', 'bas-relief', 'metallic texture overlay', 'coin-like', 'stamp effect', 'etching', 'CGI plastic skin', 'waxy skin', 'artificial studio lighting']);
+  }
 
   if (/\b(lagos|nigeria|nigerian|west africa|benin city|abuja|kano|ibadan|ph|port harcourt)\b/i.test(lower)) {
     negatives.push(...['mountains', 'cruise ships', 'European architecture', 'Middle Eastern architecture', 'Indian architecture', 'NYC taxi', 'yellow cab', 'snow', 'desert', 'pyramids', 'Eiffel Tower', 'Big Ben', 'white skin', 'European faces', 'Asian faces', 'generic African stereotypes']);
@@ -323,7 +351,34 @@ function buildNegativePrompt(userPrompt, isCreativeDesign) {
   return negatives.join(', ');
 }
 
-// ── PROVIDER 2: POLLINATIONS.AI (free, no key, returns URL directly) ─────────
+// ── PROVIDER 1b: CLOUDFLARE IMG2IMG (image editing) ──────────────────────
+async function tryCloudflareImg2Img(imageBase64, editPrompt) {
+  const CF_ACCOUNT = process.env.CLOUDFLARE_ACCOUNT_ID;
+  const CF_TOKEN = process.env.CLOUDFLARE_API_TOKEN;
+  if (!CF_ACCOUNT || !CF_TOKEN) return null;
+  const cleanBase64 = imageBase64.replace(/^data:image\/\w+;base64,/, '');
+  try {
+    // Use multipart form for img2img
+    const form = new FormData();
+    form.append('prompt', editPrompt);
+    form.append('image', new Blob([Buffer.from(cleanBase64, 'base64')], { type: 'image/jpeg' }), 'input.jpg');
+    form.append('strength', '0.65');
+    
+    const r = await fetch(
+      `https://api.cloudflare.com/client/v4/accounts/${CF_ACCOUNT}/ai/run/@cf/runwayml/stable-diffusion-v1-5-img2img`,
+      { method: 'POST', headers: { 'Authorization': `Bearer ${CF_TOKEN}` }, body: form, signal: AbortSignal.timeout(60000) }
+    );
+    const text = await r.text();
+    if (!r.ok) { console.warn('[Image] CF img2img:', r.status, text.slice(0, 100)); return null; }
+    const d = JSON.parse(text);
+    const b64 = d.result?.image;
+    if (!b64) return null;
+    console.log('[Image] ✅ Cloudflare img2img');
+    return `data:image/jpeg;base64,${b64}`;
+  } catch (err) { console.warn('[Image] CF img2img failed:', err.message); return null; }
+}
+
+
 // Returns the URL directly — browser loads the image, avoids Vercel 60s timeout
 // ALWAYS uses a fresh random seed to prevent returning cached/existing real images
 function getPollinationsUrl(prompt, seed, negativePrompt) {
@@ -424,6 +479,28 @@ module.exports = async (req, res) => {
   ).trim();
 
   const lowerPrompt = userPrompt.toLowerCase();
+
+  // ── IMG2IMG: If a source image is provided for editing ────────────────────
+  const sourceImageBase64 = bodyObj.sourceImage || bodyObj.image || null;
+  if (sourceImageBase64 && sourceImageBase64.length > 100) {
+    console.log('[Image] img2img mode — editing existing image');
+    // Build a good edit prompt using the AI rewriter
+    const GROQ_KEY2 = process.env.GROQ_API_KEY || process.env.GROQ_KEY;
+    const editInstruction = await rewritePromptWithAI(
+      `Edit this image: ${userPrompt}. Make the edit clear and specific for Stable Diffusion.`, GROQ_KEY2
+    ) || userPrompt;
+    
+    // 1. Try Cloudflare img2img
+    let editedImage = await tryCloudflareImg2Img(sourceImageBase64, editInstruction);
+    if (editedImage) {
+      return res.status(200).json({ imageUrl: editedImage, provider: 'cloudflare-img2img', model: 'stable-diffusion-v1-5-img2img', promptUsed: editInstruction, latencyMs: Date.now() - startTime });
+    }
+    
+    // 2. Fallback: generate new image based on edit description + original image description
+    console.log('[Image] img2img fallback to text2img with edit prompt');
+    const fallbackUrl = getPollinationsUrl(editInstruction, null, buildNegativePrompt(userPrompt, false));
+    return res.status(200).json({ imageUrl: fallbackUrl, provider: 'pollinations-fallback', model: 'flux', promptUsed: editInstruction, latencyMs: Date.now() - startTime });
+  }
 
   // ── Detect creative/design requests — use design-focused reference search ──
   const isCreativeDesign = /\b(flyer|poster|banner|logo|invitation|card|brochure|infographic|cover|thumbnail|billboard|advertisement|advert|ad design|social media post|instagram post|facebook post|design for|create a flyer|make a flyer|design a logo|business card)\b/i.test(lowerPrompt);
