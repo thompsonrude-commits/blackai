@@ -1043,6 +1043,7 @@ ALWAYS WORKS (in the user's language):
 - Calculator: compute any arithmetic immediately and show the answer
 - Translation: translate any phrase ONLY when the user asks, no refusal
 - Jokes: tell a local joke when asked
+- **IMAGE GENERATION RULE**: When a user asks you to "generate", "draw", "create", "make", "paint" or "show" any image, scene, person, place or thing — NEVER write a text description or "Image Prompt:" breakdown. NEVER list bullet points describing what the image should look like. The system handles image generation automatically. Just say ONE short sentence like "Generating now 🎨" or "On it! 🎨" and nothing else. The image will appear automatically.
 - Currency: 1 USD ≈ ₦1,600 | 1 GBP ≈ ₦2,000 | 1 EUR ≈ ₦1,750 (mid-2026 approx, check live for exact)`;
 
     const systemContent = searchResults
